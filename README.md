@@ -125,7 +125,7 @@ Check that OpenSSL is installed:
 openssl version
 ```
 
-**OpenSSL 1.1.1** or newer is fine.
+It should say **OpenSSL 3** or newer.
 
 <details markdown="1">
 <summary>It says "command not found"</summary>
@@ -330,7 +330,7 @@ Each device gets its own .p12 from step 2. The Home Assistant app and the browse
 **Browsers on Linux (Firefox, Chrome):**
 
 - **Firefox:** **Settings → Privacy & Security → Certificates → View Certificates → Your Certificates → Import**, pick `laptop.p12`, paste its password.
-- **Chrome:** Chrome's certificate screen changes between versions, so use Terminal: `cd ~/ha-certs && pk12util -d sql:$HOME/.local/share/pki/nssdb -i laptop.p12`, paste the password, and restart Chrome. No pk12util? `sudo apt install libnss3-tools`.
+- **Chrome:** Chrome's certificate screen changes between versions, so use Terminal: `cd ~/ha-certs && pk12util -d sql:$HOME/.local/share/pki/nssdb -i laptop.p12`, paste the password, and restart Chrome. If you have a `~/.pki/nssdb` folder (older setups), use `sql:$HOME/.pki/nssdb` instead. No pk12util? `sudo apt install libnss3-tools`.
 
 <!-- /steps -->
 

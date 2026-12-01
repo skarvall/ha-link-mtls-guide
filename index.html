@@ -376,7 +376,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 </div><div class="pane" data-os="Linux">
 <div class="subs"><div class="sub"><p>Check that OpenSSL is installed:</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl version
-</code></pre></div><p><strong>OpenSSL 1.1.1</strong> or newer is fine.</p><details>
+</code></pre></div><p>It should say <strong>OpenSSL 3</strong> or newer.</p><details>
 <summary>It says "command not found"</summary>
 <p>Install it:</p>
 <ul>
@@ -572,7 +572,7 @@ Turn on <strong>Require client certificates for remote access</strong> and click
 <li><strong>Firefox</strong> list empty? <strong>Settings → Privacy &amp; Security → Certificates → View Certificates → Your Certificates → Import</strong>.</li>
 </ul></div><div class="sub" data-os-only="Linux"><p><strong>Browsers on Linux (Firefox, Chrome):</strong></p><ul>
 <li><strong>Firefox:</strong> <strong>Settings → Privacy &amp; Security → Certificates → View Certificates → Your Certificates → Import</strong>, pick <span class="nb"><code>laptop.p12</code>,</span> paste its password.</li>
-<li><strong>Chrome:</strong> Chrome's certificate screen changes between versions, so use Terminal: <span class="nb"><code>cd ~/ha-certs &amp;&amp; pk12util -d sql:$HOME/.local/share/pki/nssdb -i laptop.p12</code>,</span> paste the password, and restart Chrome. No pk12util? <span class="nb"><code>sudo apt install libnss3-tools</code>.</span></li>
+<li><strong>Chrome:</strong> Chrome's certificate screen changes between versions, so use Terminal: <span class="nb"><code>cd ~/ha-certs &amp;&amp; pk12util -d sql:$HOME/.local/share/pki/nssdb -i laptop.p12</code>,</span> paste the password, and restart Chrome. If you have a <code>~/.pki/nssdb</code> folder (older setups), use <code>sql:$HOME/.pki/nssdb</code> instead. No pk12util? <span class="nb"><code>sudo apt install libnss3-tools</code>.</span></li>
 </ul></div></div>
 
 
