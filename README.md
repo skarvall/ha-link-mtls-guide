@@ -389,3 +389,9 @@ Once all your devices work:
 **A lost or stolen device.** You can't block a single certificate. Make a new CA (step 1), new certificates for the devices you still have (step 2), replace `ca.crt` on Home Assistant (step 3), restart Home Assistant (Settings → System → power icon, top right), and import the new ones. All old certificates stop working at once.
 
 **Turning it off.** Switch off "Require client certificates for remote access" in step 4. Everything works as before. SSL certificate set in Home Assistant itself? Also empty **SSL peer certificate path**.
+
+---
+
+## License
+
+This guide is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copy, share, and adapt as much as you like, also commercially. Just credit the source with a link to https://github.com/skarvall/ha-link-mtls-guide.

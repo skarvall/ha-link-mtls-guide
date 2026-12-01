@@ -276,7 +276,7 @@ span.t-key, span.t-crt, span.t-p12 { font-weight:600; padding:0 4px; border-radi
 </head>
 <body>
 <div class="layout">
-<nav class="toc"><div class="inner"><div class="toc-title">On this page</div><a href="#why-do-this"><span class="n dot"></span>Why do this?</a><a href="#what-you-ll-make"><span class="n dot"></span>What you&#x27;ll make</a><a href="#1-make-your-ca-the-signet-ring"><span class="n">1</span>Make your CA</a><a href="#2-make-a-certificate-for-each-device-the-sealed-letters"><span class="n">2</span>Make device certificates</a><a href="#3-copy-ca-crt-to-home-assistant-the-reference-seal"><span class="n">3</span>Copy ca.crt</a><a href="#4-switch-it-on"><span class="n">4</span>Switch it on</a><a href="#5-install-the-certificate-on-your-devices"><span class="n">5</span>Install on devices</a><a href="#6-test-it"><span class="n">6</span>Test it</a><a href="#clean-up"><span class="n dot"></span>Clean up</a><a href="#good-to-know"><span class="n dot"></span>Good to know</a></div></nav>
+<nav class="toc"><div class="inner"><div class="toc-title">On this page</div><a href="#why-do-this"><span class="n dot"></span>Why do this?</a><a href="#what-you-ll-make"><span class="n dot"></span>What you&#x27;ll make</a><a href="#1-make-your-ca-the-signet-ring"><span class="n">1</span>Make your CA</a><a href="#2-make-a-certificate-for-each-device-the-sealed-letters"><span class="n">2</span>Make device certificates</a><a href="#3-copy-ca-crt-to-home-assistant-the-reference-seal"><span class="n">3</span>Copy ca.crt</a><a href="#4-switch-it-on"><span class="n">4</span>Switch it on</a><a href="#5-install-the-certificate-on-your-devices"><span class="n">5</span>Install on devices</a><a href="#6-test-it"><span class="n">6</span>Test it</a><a href="#clean-up"><span class="n dot"></span>Clean up</a><a href="#good-to-know"><span class="n dot"></span>Good to know</a><a href="#license"><span class="n dot"></span>License</a></div></nav>
 <main>
 <header class="hero"><div class="inner">
 <span class="tag">Home Assistant 2026.12 · Home Assistant Link</span>
@@ -654,10 +654,13 @@ Turn on <strong>Require client certificates for remote access</strong> and click
 <p><strong>Notification images and videos.</strong> Images or camera clips attached to notifications can fail to load with client certificates on iOS. Plain notifications work.</p>
 <p><strong>When certificates expire.</strong> The device certificates above last 2 years, the CA 10 years. Put a reminder in your calendar. To renew, repeat step 2 for each device and import the new .p12.</p>
 <p><strong>A lost or stolen device.</strong> You can't block a single certificate. Make a new CA (step 1), new certificates for the devices you still have (step 2), replace <code>ca.crt</code> on Home Assistant (step 3), restart Home Assistant (Settings → System → power icon, top right), and import the new ones. All old certificates stop working at once.</p>
-<p><strong>Turning it off.</strong> Switch off "Require client certificates for remote access" in step 4. Everything works as before. SSL certificate set in Home Assistant itself? Also empty <strong>SSL peer certificate path</strong>.</p></section>
+<p><strong>Turning it off.</strong> Switch off "Require client certificates for remote access" in step 4. Everything works as before. SSL certificate set in Home Assistant itself? Also empty <strong>SSL peer certificate path</strong>.</p>
+
+</section><section class="card" id="license"><h2>License</h2>
+<p>This guide is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Copy, share, and adapt as much as you like, also commercially. Just credit the source with a link to https://github.com/skarvall/ha-link-mtls-guide.</p></section>
 </main>
 </div>
-<footer>Community guide, not affiliated with Home Assistant or Nabu Casa.</footer>
+<footer>Community guide, not affiliated with Home Assistant or Nabu Casa. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: copy and adapt freely, with credit.</footer>
 <script>
 document.querySelectorAll("pre > code:not(.language-mermaid)").forEach(c => {
   const b = document.createElement("button"); b.className = "copy"; b.type = "button"; b.textContent = "Copy";
