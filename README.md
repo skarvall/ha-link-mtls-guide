@@ -11,7 +11,7 @@ From Home Assistant 2026.12, you can require a certificate for remote access thr
 - Built into Home Assistant: no VPN, Tailscale, Cloudflare Tunnel, or reverse proxy needed.
 - You make the certificates on a Mac or Linux computer, then install them on your iPhone, iPad, Mac, or Linux computer.
 - About 30 minutes, step by step.
-- Don't need remote access, don't use Home Assistant Link, or happy with VPN access only? Then you don't need this.
+- **Don't need remote access, don't use Home Assistant Link, or happy with VPN access only? Then you don't need this.**
 
 > Tested with Home Assistant 2026.12 (beta), the Home Assistant app on iPhone and Mac, Safari, Chrome, and Firefox. Android and Windows aren't covered here.
 
