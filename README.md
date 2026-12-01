@@ -76,7 +76,8 @@ Install and check OpenSSL:
 **macOS**
 
 > **First, install Homebrew.**  
-> Get it from [brew.sh](https://brew.sh) (one command in Terminal), then run the commands it shows under **"Next steps"**.
+> Get it from [brew.sh](https://brew.sh) (one command in Terminal).  
+> Then run the commands it shows under **"Next steps"**.
 
 Check that Homebrew works:
 
