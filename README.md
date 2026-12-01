@@ -228,7 +228,7 @@ openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
   -out "$NAME.p12"
 ```
 
-The last command asks for that password twice. Paste it from your password manager and press Enter after each paste. No text appears when you paste. That's normal.
+The last command asks for that password twice. Each time, paste it from your password manager and press Enter. The password stays invisible while you paste, which is normal.
 
 What this did:
 

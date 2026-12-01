@@ -453,7 +453,7 @@ openssl x509 -req -in "$NAME.csr" -CA ca.crt -CAkey ca.key -CAcreateserial \
 openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
   -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 \
   -out "$NAME.p12"
-</code></pre></div><p>The last command asks for that password twice. Paste it from your password manager and press Enter after each paste. No text appears when you paste. That's normal.</p><p>What this did:</p><ul>
+</code></pre></div><p>The last command asks for that password twice. Each time, paste it from your password manager and press Enter. The password stays invisible while you paste, which is normal.</p><p>What this did:</p><ul>
 <li><p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><rect class="paper" height="22.8" rx="4" width="33.6" x="3.1999999999999993" y="8.6"></rect><path class="paper-flap" d="M4.199999999999999,9.6 L20,21.8 L35.8,9.6"></path><circle cx="20" cy="22.4" fill="#ef6c00" r="5.3999999999999995" stroke="#a84300" stroke-width="1.2"></circle><circle cx="20" cy="22.4" fill="none" r="3.0" stroke="#ffcc80" stroke-width="1"></circle></svg><span>A sealed letter: <span class="nb"><code>phone.p12</code>,</span> this device's certificate and key in one password-protected file, valid for 2 years. It's the only file the device needs.</span></p></li>
 </ul><p>For the next device, change <code>NAME</code> and <code>LABEL</code> (for example <code class="edit">"laptop"</code> and <code class="edit">"My Laptop"</code>) and run both blocks again.</p></div></div>
 
