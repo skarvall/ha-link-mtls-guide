@@ -364,7 +364,7 @@ Once all your devices work:
 
 ## Good to know
 
-**Adding a new server in the app while away from home.** Older app versions showed a blank window when only the remote address needed a certificate. A fix has been merged; update the app. If you still run into it, add the server while you're at home, then import the certificate (yes, I made this mistake).
+**Adding a new server in the app while away from home.** Older app versions showed a blank window when only the remote address needed a certificate. A fix has been merged and comes with an upcoming app update. Until then, add the server while you're at home, then import the certificate (yes, I made this mistake).
 
 **Just installed the certificate in Safari and it still fails?** Safari keeps the old connection. Force-quit Safari, then try again.
 
