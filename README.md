@@ -69,41 +69,56 @@ Think of a king's signet ring. Only the king has the ring (`ca.key`). Every lett
 
 ## 1. Make your CA (the signet ring)
 
-Check your OpenSSL:
+Install and check OpenSSL:
 
 <!-- tabs -->
 
 **macOS**
 
-Check which OpenSSL Terminal uses:
+> **Install Homebrew before you start.**  
+> Get it from [brew.sh](https://brew.sh). It's a one-command install in Terminal. At the end, run the commands listed under **"Next steps"**.
+
+Check that Homebrew works:
+
+```bash
+brew --version
+```
+
+It should show a version number.
+
+<details markdown="1">
+<summary>It says "command not found"</summary>
+
+Terminal doesn't know about Homebrew yet. Run these two lines, then try `brew --version` again:
+
+```bash
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"
+```
+
+</details>
+
+Install OpenSSL 3:
+
+```bash
+brew install openssl
+```
+
+Check which one Terminal uses:
 
 ```bash
 openssl version
 ```
 
-It says **OpenSSL 3** or newer? Then you're all set: continue below.
+It should say **OpenSSL 3** or newer.
 
 <details markdown="1">
 <summary>It says "LibreSSL"</summary>
 
-That's the older toolkit built into macOS. The commands in this guide are written for OpenSSL 3, so install it with Homebrew.
-
-**No Homebrew yet?** Get it from [brew.sh](https://brew.sh): a one-command install in Terminal. At the end, run the commands listed under **"Next steps"**.
-
-Then install OpenSSL and use it in this window:
+That's an older toolkit built into macOS, and this guide needs OpenSSL 3. Run this in the same window, then check again. It only lasts for that window, so run it again if you open a new one:
 
 ```bash
-brew install openssl
 export PATH="$(brew --prefix openssl)/bin:$PATH"
-```
-
-The second line only lasts for this Terminal window. If you open a new one, run it again. Then check again with `openssl version`: it should now say **OpenSSL 3** or newer.
-
-Terminal says `brew: command not found` right after installing Homebrew? Run these two lines, then try again:
-
-```bash
-echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
-eval "$(/opt/homebrew/bin/brew shellenv)"
 ```
 
 </details>
