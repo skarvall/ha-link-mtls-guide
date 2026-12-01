@@ -377,24 +377,20 @@ I set this up myself first, step by step, on my own Home Assistant and devices. 
 </aside>
 
 </section><section class="card" id="1-make-your-ca-the-signet-ring"><h2><span class="hn">1</span>Make your CA (the signet ring)</h2>
-<div class="subs"><div class="sub"><p>Install and check OpenSSL:</p><div class="tabs"><div class="tabbar"><span class="tablabel">Your system:</span><div class="seg" role="tablist"><button class="tab" data-os="macOS" type="button">macOS</button><button class="tab" data-os="Linux" type="button">Linux</button></div></div><div class="pane" data-os="macOS">
-<aside class="callout warn">
-<p><strong>Install Homebrew before you start.</strong><br/>
-Get it from <a href="https://brew.sh">brew.sh</a>. It's a one-command install in Terminal. At the end, run the commands listed under <strong>"Next steps"</strong>.</p>
-</aside>
-<div class="subs"><div class="sub"><p>Check that Homebrew works:</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">brew --version
-</code></pre></div><p>It should show a version number.</p><details>
-<summary>It says "command not found"</summary>
-<p>Terminal doesn't know about Homebrew yet. Run these two lines, then try <code>brew --version</code> again:</p>
+<div class="subs"><div class="sub"><p>Check your OpenSSL:</p><div class="tabs"><div class="tabbar"><span class="tablabel">Your system:</span><div class="seg" role="tablist"><button class="tab" data-os="macOS" type="button">macOS</button><button class="tab" data-os="Linux" type="button">Linux</button></div></div><div class="pane" data-os="macOS">
+<div class="subs"><div class="sub"><p>Check which OpenSSL Terminal uses:</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl version
+</code></pre></div><p>It says <strong>OpenSSL 3</strong> or newer? Then you're all set: continue below.</p><details>
+<summary>It says "LibreSSL"</summary>
+<p>That's the older toolkit built into macOS. The commands in this guide are written for OpenSSL 3, so install it with Homebrew.</p>
+<p><strong>No Homebrew yet?</strong> Get it from <a href="https://brew.sh">brew.sh</a>: a one-command install in Terminal. At the end, run the commands listed under <strong>"Next steps"</strong>.</p>
+<p>Then install OpenSSL and use it in this window:</p>
+<div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">brew install openssl
+export PATH="$(brew --prefix openssl)/bin:$PATH"
+</code></pre></div>
+<p>The second line only lasts for this Terminal window. If you open a new one, run it again. Then check again with <code>openssl version</code>: it should now say <strong>OpenSSL 3</strong> or newer.</p>
+<p>Terminal says <code>brew: command not found</code> right after installing Homebrew? Run these two lines, then try again:</p>
 <div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' &gt;&gt; ~/.zprofile
 eval "$(/opt/homebrew/bin/brew shellenv)"
-</code></pre></div>
-</details></div><div class="sub"><p>Install a current OpenSSL. macOS comes with LibreSSL, a different and older toolkit, and the commands in this guide were written and tested for OpenSSL 3:</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">brew install openssl
-</code></pre></div></div><div class="sub"><p>Check which one Terminal uses:</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl version
-</code></pre></div><p>It should say <strong>OpenSSL 3</strong> or newer.</p><details>
-<summary>It says "LibreSSL"</summary>
-<p>That's the older one built into macOS. Run this in the same window, then check again. It only lasts for that window, so run it again if you open a new one:</p>
-<div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">export PATH="$(brew --prefix openssl)/bin:$PATH"
 </code></pre></div>
 </details></div></div>
 

@@ -69,56 +69,41 @@ Think of a king's signet ring. Only the king has the ring (`ca.key`). Every lett
 
 ## 1. Make your CA (the signet ring)
 
-Install and check OpenSSL:
+Check your OpenSSL:
 
 <!-- tabs -->
 
 **macOS**
 
-> **Install Homebrew before you start.**  
-> Get it from [brew.sh](https://brew.sh). It's a one-command install in Terminal. At the end, run the commands listed under **"Next steps"**.
-
-Check that Homebrew works:
-
-```bash
-brew --version
-```
-
-It should show a version number.
-
-<details markdown="1">
-<summary>It says "command not found"</summary>
-
-Terminal doesn't know about Homebrew yet. Run these two lines, then try `brew --version` again:
-
-```bash
-echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
-eval "$(/opt/homebrew/bin/brew shellenv)"
-```
-
-</details>
-
-Install a current OpenSSL. macOS comes with LibreSSL, a different and older toolkit, and the commands in this guide were written and tested for OpenSSL 3:
-
-```bash
-brew install openssl
-```
-
-Check which one Terminal uses:
+Check which OpenSSL Terminal uses:
 
 ```bash
 openssl version
 ```
 
-It should say **OpenSSL 3** or newer.
+It says **OpenSSL 3** or newer? Then you're all set: continue below.
 
 <details markdown="1">
 <summary>It says "LibreSSL"</summary>
 
-That's the older one built into macOS. Run this in the same window, then check again. It only lasts for that window, so run it again if you open a new one:
+That's the older toolkit built into macOS. The commands in this guide are written for OpenSSL 3, so install it with Homebrew.
+
+**No Homebrew yet?** Get it from [brew.sh](https://brew.sh): a one-command install in Terminal. At the end, run the commands listed under **"Next steps"**.
+
+Then install OpenSSL and use it in this window:
 
 ```bash
+brew install openssl
 export PATH="$(brew --prefix openssl)/bin:$PATH"
+```
+
+The second line only lasts for this Terminal window. If you open a new one, run it again. Then check again with `openssl version`: it should now say **OpenSSL 3** or newer.
+
+Terminal says `brew: command not found` right after installing Homebrew? Run these two lines, then try again:
+
+```bash
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"
 ```
 
 </details>
