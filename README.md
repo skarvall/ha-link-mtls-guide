@@ -1,0 +1,391 @@
+# Only your own devices get in: client certificates (mTLS) for Home Assistant Link
+
+From Home Assistant 2026.12, you can require a certificate for remote access through Home Assistant Link (Nabu Casa).
+
+- Only devices with a unique certificate get to see the login page.
+- Everyone else, including the bots that scan the internet all day, is blocked.
+- Built into Home Assistant: no VPN, Tailscale, Cloudflare Tunnel, or reverse proxy needed.
+- You make the certificates on a Mac or Linux computer, then install them on your iPhone, iPad, Mac, or Linux computer.
+- About 30 minutes, step by step.
+
+> Tested with Home Assistant 2026.12 (beta), the Home Assistant app on iPhone and Mac, Safari, Chrome, and Firefox. Android and Windows aren't covered here.
+
+---
+
+## Why do this?
+
+Your Home Assistant Link address (the Nabu Casa URL used for remote access) isn't secret. It shows up in public certificate logs, and scanners watch those logs. Anyone who finds it can (and sometimes will) access your login page.
+
+Your password (and hopefully two-factor authentication) keeps them out. However, bots will still knock, over and over, probe the page, and sometimes try to log in. Each failed login lands as a notification.
+
+With client certificates (mTLS), only devices you've installed one of your unique certificates on get to see the login page. No certificate, no login page: nothing to probe, no failed-login notifications, and one more (important) layer of security.
+
+You don't need any external service for this, no Cloudflare and no reverse proxy. You make the certificates yourself, and your own Home Assistant checks them. Home Assistant Link only passes the connection through:
+
+```mermaid
+flowchart LR
+    bot["Bot or any device<br/>no certificate"] --> door{"Home Assistant:<br/>valid certificate?"}
+    phone["Your device<br/>with certificate"] --> door
+    door -- "No" --> closed["Blocked<br/>no login page"]
+    door -- "Yes" --> login["Home Assistant<br/>login page"]
+    classDef bad fill:#fdecea,stroke:#c62828,color:#7f1d1d
+    classDef good fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    class closed bad
+    class login good
+```
+
+> **At home:** `http://homeassistant.local` (your local address) works as before. No certificate is checked there, so even a device without one can always get in, given the correct login credentials.
+
+---
+
+## What you'll make
+
+You'll be your own CA (certificate authority): the one who signs certificates. That gives you three kinds of files, and each goes to a different place:
+
+| File | What it is | Where it goes |
+| --- | --- | --- |
+| `ca.key` | Your CA's secret key. It signs the device certificates. | Stays on the computer where you made it. Keep a copy somewhere safe. |
+| `ca.crt` | Your CA's public certificate | Home Assistant |
+| `phone.p12`, `laptop.p12`, … | One per device: its certificate and key, protected with a strong password | On device. Keep its password somewhere safe. |
+
+Think of a king's signet ring. Only the king has the ring (`ca.key`). Every letter he seals (each device's `.p12`) carries his wax seal, and nobody can forge it without the ring. The guard at the gate doesn't need the ring, only a reference of the seal (`ca.crt`) to check each letter's wax seal against. Home Assistant is the guard with the reference seal.
+
+```mermaid
+flowchart TB
+    ca["Signet ring<br/>ca.key"]
+    ca -- "seals" --> c1["Sealed letter<br/>phone.p12"]
+    ca -- "seals" --> c2["Sealed letter<br/>laptop.p12"]
+    ca -- "reference seal" --> ha["Guard: Home Assistant<br/>ca.crt"]
+```
+
+<!-- mock:story -->
+
+> **Remember**
+>
+> - At home you come in through the side door (your local address): there's no guard there, so no certificate is needed (you still log in as usual).
+> - Keep `ca.key` safe. Anyone who has it can make certificates that Home Assistant accepts.
+
+---
+
+## 1. Make your CA (the signet ring)
+
+Install and check OpenSSL:
+
+<!-- tabs -->
+
+**macOS**
+
+> **Install Homebrew before you start.**  
+> Get it from [brew.sh](https://brew.sh). It's a one-command install in Terminal. At the end, run the commands listed under **"Next steps"**.
+
+Check that Homebrew works:
+
+```bash
+brew --version
+```
+
+It should show a version number.
+
+<details markdown="1">
+<summary>It says "command not found"</summary>
+
+Terminal doesn't know about Homebrew yet. Run these two lines, then try `brew --version` again:
+
+```bash
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"
+```
+
+</details>
+
+Install a current OpenSSL:
+
+```bash
+brew install openssl
+```
+
+Check which one Terminal uses:
+
+```bash
+openssl version
+```
+
+It should say **OpenSSL 3** or newer.
+
+<details markdown="1">
+<summary>It says "LibreSSL"</summary>
+
+That's the older one built into macOS. Run this in the same window, then check again. It only lasts for that window, so run it again if you open a new one:
+
+```bash
+export PATH="$(brew --prefix openssl)/bin:$PATH"
+```
+
+</details>
+
+**Linux**
+
+Check that OpenSSL is installed:
+
+```bash
+openssl version
+```
+
+**OpenSSL 1.1.1** or newer is fine.
+
+<details markdown="1">
+<summary>It says "command not found"</summary>
+
+Install it:
+
+- Ubuntu, Debian: `sudo apt install openssl`
+- Fedora: `sudo dnf install openssl`
+
+</details>
+
+<!-- /tabs -->
+
+Make a folder in your home folder and create the CA there:
+
+```bash
+cd ~ && mkdir -p ha-certs && cd ha-certs
+
+openssl ecparam -name prime256v1 -genkey -noout -out ca.key
+
+openssl req -x509 -new -key ca.key -sha256 -days 3650 \
+  -subj "/CN=My Home Assistant CA" \
+  -addext "basicConstraints=critical,CA:TRUE" \
+  -addext "keyUsage=critical,keyCertSign,cRLSign" \
+  -out ca.crt
+```
+
+What this did:
+
+- Your signet ring: the first command made the secret key `ca.key`.
+
+- The reference seal for the guard: the second command made the public certificate `ca.crt`, valid for 10 years.
+
+Both files are now in the `ha-certs` folder in your home folder.
+
+To see them:
+
+<!-- tabs -->
+
+**macOS**
+
+```bash
+open ~/ha-certs
+```
+
+This opens the folder in Finder.
+
+**Linux**
+
+```bash
+xdg-open ~/ha-certs
+```
+
+This opens the folder in your file manager.
+
+<!-- /tabs -->
+
+> **Why ECDSA?**  
+> Apple devices are known to be picky with RSA client certificates. That's why we use an ECDSA key (`prime256v1`) instead of RSA.
+
+---
+
+## 2. Make a certificate for each device (the sealed letters)
+
+Follow these steps for **each** device: phone, laptop, tablet, etc.
+
+> **Create a password before you start.**  
+> Each device's certificate file is protected with a unique password. Generate a strong one in your password manager and save it there right away. Name the entry something like "HA certificate – My Phone".
+
+Name the device (change the two values for each device):
+
+```bash
+cd ~/ha-certs
+NAME="phone"
+LABEL="My Phone"
+```
+
+`NAME` becomes the file name, here `phone.p12`.  
+`LABEL` is what you see when a browser asks which certificate to use.
+
+Make the certificate (in the same Terminal window):
+
+```bash
+openssl ecparam -name prime256v1 -genkey -noout -out "$NAME.key"
+
+openssl req -new -key "$NAME.key" -subj "/CN=$LABEL" -out "$NAME.csr"
+
+openssl x509 -req -in "$NAME.csr" -CA ca.crt -CAkey ca.key -CAcreateserial \
+  -days 730 -sha256 \
+  -extfile <(printf "basicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=clientAuth") \
+  -out "$NAME.crt"
+
+openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
+  -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 \
+  -out "$NAME.p12"
+```
+
+The last command asks for that password twice: paste it from your password manager. No text appears when you paste your password; that's normal. Then press Enter after each paste.
+
+What this did:
+
+- A sealed letter: `phone.p12`, this device's certificate and key in one password-protected file, valid for 2 years. It's the only file the device needs.
+
+For the next device, change `NAME` and `LABEL` (for example `"laptop"` and `"My Laptop"`) and run both blocks again.
+
+> **Why these odd options?**  
+> `-certpbe … -macalg sha1` make the .p12 in a format iPhones and Macs accept. Without them, iOS refuses the file with a password error even when the password is right.
+
+---
+
+## 3. Copy ca.crt to Home Assistant (the reference seal)
+
+You do this in the browser, in Home Assistant itself.
+
+**Install the File editor** (if you don't have it yet):  
+Settings → Apps → **Install app** (bottom right) → search for "File editor" → **Install**. Then click **Start** and turn on **Show in sidebar**.
+
+**Create a folder:**  
+Open File editor in the sidebar and click the folder icon (top left). In the panel that opens, click **New Folder** (the folder with a plus) and name it `mtls`.
+
+**Upload ca.crt:**  
+Click the `mtls` folder to open it. Then click **Upload File** (the arrow pointing up), go to the `ha-certs` folder in your home folder and select `ca.crt`.
+
+What this did:
+
+- The reference seal is now with the guard, at `/config/mtls/ca.crt`. You'll need that path in step 4.
+
+> The File editor shows `/config` as `/homeassistant`. It's the same folder. If you use the Samba app instead, the folder is called `config`.
+
+---
+
+## 4. Switch it on
+
+> **Do this at home, on your local address.**  
+> Open Home Assistant at your local address, not your remote address. No certificate is needed there, so you can't lock yourself out. If something goes wrong, Home Assistant reverts to the old setting after 5 minutes.
+
+**Open the settings:**  
+Settings → System → Network. Scroll down to **HTTP server** and open **SSL/TLS**.
+
+<!-- mock:ha-settings -->
+
+> **SSL certificate set in Home Assistant itself?**  
+> Then Home Assistant asks for a certificate at your local address too, as soon as you save the path. Install the certificate in this computer's browser first (step 5), or you can't confirm. https through a proxy like the NGINX app doesn't count.
+
+**Add the reference seal:**  
+In **SSL peer certificate path**, enter `/config/mtls/ca.crt` and click **Save**. Home Assistant restarts (about a minute) and then asks you to confirm the new setting. Confirm it.
+
+**Turn on the check:**  
+Turn on **Require client certificates for remote access** and click **Save**. Again, wait for the restart and confirm.
+
+After saving, Home Assistant asks you to confirm the new setting within 5 minutes. This is a safety net:
+
+```mermaid
+flowchart TD
+    save["You save the setting"] --> restart["Home Assistant restarts<br/>(about 1 minute)"]
+    restart --> ask{"Confirm the new<br/>setting?"}
+    ask -- "you confirm within 5 min" --> keep["New setting stays"]
+    ask -- "no confirmation" --> back["Old setting comes back by itself"]
+    classDef good fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef neutral fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    class keep good
+    class back neutral
+```
+
+---
+
+## 5. Install the certificate on your devices
+
+Each device gets its own .p12 from step 2. The Home Assistant app and the browser on the same device each need their own import.
+
+<!-- os-switch -->
+
+**Home Assistant app on iPhone or iPad:**
+
+- **macOS:** Right-click `phone.p12` → **Compress**, then AirDrop the zip to the phone.
+- **Linux:** Run `cd ~/ha-certs && zip phone.zip phone.p12` (no zip? `sudo apt install zip`), then e-mail the zip to yourself or put it in a cloud drive.
+- On the phone, save the zip in **Files** and tap it to unzip.
+- In the app: **Settings → Companion app → your server → Client Certificate → Import**.
+- Pick `phone.p12` and paste its password.
+
+<!-- mock:phone-app -->
+
+**Apple Watch:**
+
+- Nothing to import. The watch app goes through the iPhone app.
+- Complications and widgets may stop updating away from home. Apple doesn't allow client certificates in background updates.
+
+**Safari on iPhone or iPad:**
+
+- **macOS:** AirDrop `phone.p12` to the phone (this time not zipped).
+- **Linux:** E-mail `phone.p12` to yourself and open it in Mail on the phone.
+- Open **Settings → Profile Downloaded → Install**. "Not Signed" is normal for your own certificate.
+- Enter your phone's passcode, then the .p12 password.
+
+<!-- mock:phone-safari -->
+
+**Home Assistant app on Mac:**
+
+- In the app: **Settings → Companion app → your server → Client Certificate → Import**.
+- Pick `laptop.p12` in the `ha-certs` folder and paste its password.
+
+**Browsers on Mac (Safari, Chrome, Firefox):**
+
+- Double-click `laptop.p12`. Keychain Access opens. If it asks for a keychain, keep **login** and click **Add**. Then paste its password and click **OK**.
+- Open your remote address. The browser shows a list of certificates: pick **My Laptop**. In Firefox, also tick **Remember this decision**.
+- macOS then asks for your Mac password. Type it and click **Always Allow** (not **Allow**). It won't ask again for that browser.
+- **Safari** keeps asking? Open **Keychain Access** → **login** → **My Certificates** → select **My Laptop** → **File → New Identity Preference** → enter your remote address → **Add**.
+- **Firefox** list empty? **Settings → Privacy & Security → Certificates → View Certificates → Your Certificates → Import**.
+
+**Browsers on Linux (Firefox, Chrome):**
+
+- **Firefox:** **Settings → Privacy & Security → Certificates → View Certificates → Your Certificates → Import**, pick `laptop.p12`, paste its password.
+- **Chrome:** Chrome's certificate screen changes between versions, so use Terminal: `cd ~/ha-certs && pk12util -d sql:$HOME/.local/share/pki/nssdb -i laptop.p12`, paste the password, and restart Chrome. No pk12util? `sudo apt install libnss3-tools`.
+
+<!-- /steps -->
+
+---
+
+## 6. Test it
+
+Test **on mobile data**, not on your home Wi-Fi. At home, the app switches to your local address, where no certificate is checked.
+
+| Test | What you should see |
+| --- | --- |
+| Remote address, device **without** certificate | Error page or "connection closed". No login page. |
+| Remote address, device **with** certificate | The browser may ask which certificate to use. Then the normal login page. |
+| Home Assistant app away from home | Works as before, once the certificate is imported in the app. |
+| Local address, no certificate | Works as before. |
+
+<!-- mock:browsers -->
+
+If you see the login page without a certificate, the setting is not active. Check step 4.
+
+---
+
+## Clean up
+
+Once all your devices work:
+
+- **Keep safe:** `ca.key` (with a copy somewhere safe), `ca.crt`, and `ca.srl`. You need them for new devices and renewals.
+- **Device files:** delete `phone.key`, `phone.csr`, and `phone.crt` (and the same for your other devices). Either delete `phone.p12` too, or attach it to its password entry in your password manager.
+
+---
+
+## Good to know
+
+**Adding a new server in the app while away from home.** Older app versions showed a blank window when only the remote address needed a certificate. A fix has been merged; update the app. If you still run into it, add the server while you're at home, then import the certificate (yes, I made this mistake).
+
+**Just installed the certificate in Safari and it still fails?** Safari keeps the old connection. Force-quit Safari, then try again.
+
+**Notification images and videos.** Images or camera clips attached to notifications can fail to load with client certificates on iOS. Plain notifications work.
+
+**When certificates expire.** The device certificates above last 2 years, the CA 10 years. Put a reminder in your calendar. To renew, repeat step 2 for each device and import the new .p12.
+
+**A lost or stolen device.** You can't block a single certificate. Make a new CA (step 1), new certificates for the devices you still have (step 2), replace `ca.crt` on Home Assistant (step 3), restart Home Assistant (Settings → System → power icon, top right), and import the new ones. All old certificates stop working at once.
+
+**Turning it off.** Switch off "Require client certificates for remote access" in step 4. Everything works as before. SSL certificate set in Home Assistant itself? Also empty **SSL peer certificate path**.
