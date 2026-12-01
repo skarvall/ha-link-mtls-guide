@@ -14,6 +14,11 @@ From Home Assistant 2026.12, you can require a certificate for remote access thr
 
 > Tested with Home Assistant 2026.12 (beta), the Home Assistant app on iPhone and Mac, Safari, Chrome, and Firefox. Android and Windows aren't covered here.
 
+<!-- -->
+
+> **Made with AI.**  
+> I wrote this guide with help from AI (Claude). I worked through and checked the steps on my own Home Assistant before the write-up (and yes, I even filed a bug report along the way, which got fixed). Spotted a mistake? [Open an issue](https://github.com/skarvall/ha-link-mtls-guide/issues).
+
 ---
 
 ## Why do this?

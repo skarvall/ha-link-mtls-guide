@@ -212,6 +212,7 @@ figure.mock-wrap figcaption { text-align:center; color:var(--muted); font-size:1
 .bw-tag.good { background:#e8f5e9; color:#1b5e20; border:1px solid #2e7d32; }
 @media (prefers-color-scheme: dark) { .bw-tag.bad { background:#3a1414; color:#ffcdd2; border-color:#ef5350; } .bw-tag.good { background:#12301a; color:#a5d6a7; border-color:#4caf50; } }
 
+.hero .lead aside.callout.ai { background:var(--callout); border-left:4px solid var(--accent); color:var(--text); padding:10px 14px; margin-top:12px; }
 main li + li { margin-top:6px; }
 .nb { white-space:nowrap; } .nb > code { margin-right:0; }
 h2 .hn { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:30px; height:30px; border-radius:50%; border:2px solid #03a9f4; color:#4fc3f7; font-size:15px; line-height:1; font-variant-numeric:tabular-nums; margin-right:12px; vertical-align:middle; position:relative; top:-2px; }
@@ -291,6 +292,11 @@ span.t-key, span.t-crt, span.t-p12 { font-weight:600; padding:0 4px; border-radi
 </ul>
 <aside class="callout">
 <p>Tested with Home Assistant 2026.12 (beta), the Home Assistant app on iPhone and Mac, Safari, Chrome, and Firefox. Android and Windows aren't covered here.</p>
+</aside>
+<!-- -->
+<aside class="callout ai">
+<p><strong>Made with AI.</strong><br/>
+I wrote this guide with help from AI (Claude). I worked through and checked the steps on my own Home Assistant before the write-up (and yes, I even filed a bug report along the way, which got fixed). Spotted a mistake? <a href="https://github.com/skarvall/ha-link-mtls-guide/issues">Open an issue</a>.</p>
 </aside>
 
 </div>
