@@ -314,6 +314,7 @@ span.t-key, span.t-crt, span.t-p12 { font-weight:600; padding:0 4px; border-radi
 <li>Built into Home Assistant: no VPN, Tailscale, Cloudflare Tunnel, or reverse proxy needed.</li>
 <li>You make the certificates on a Mac or Linux computer, then install them on your iPhone, iPad, Mac, or Linux computer.</li>
 <li>About 30 minutes, step by step.</li>
+<li>Don't need remote access, or happy with a VPN instead? Then you don't need this.</li>
 </ul>
 <aside class="callout">
 <p>Tested with Home Assistant 2026.12 (beta), the Home Assistant app on iPhone and Mac, Safari, Chrome, and Firefox. Android and Windows aren't covered here.</p>
@@ -388,7 +389,7 @@ Get it from <a href="https://brew.sh">brew.sh</a>. It's a one-command install in
 <div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' &gt;&gt; ~/.zprofile
 eval "$(/opt/homebrew/bin/brew shellenv)"
 </code></pre></div>
-</details></div><div class="sub"><p>Install a current OpenSSL:</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">brew install openssl
+</details></div><div class="sub"><p>Install a current OpenSSL. macOS comes with LibreSSL, a different and older toolkit, and the commands in this guide were written and tested for OpenSSL 3:</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">brew install openssl
 </code></pre></div></div><div class="sub"><p>Check which one Terminal uses:</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl version
 </code></pre></div><p>It should say <strong>OpenSSL 3</strong> or newer.</p><details>
 <summary>It says "LibreSSL"</summary>
@@ -422,7 +423,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 openssl ecparam -name prime256v1 -genkey -noout -out ca.key
 
-openssl req -x509 -new -key ca.key -sha256 -days 3650 \
+openssl req -x509 -new -key ca.key -days 3650 \
   -subj "/CN=My Home Assistant CA" \
   -addext "basicConstraints=critical,CA:TRUE" \
   -addext "keyUsage=critical,keyCertSign,cRLSign" \
@@ -466,17 +467,15 @@ Each device's certificate file is protected with a unique password. Generate a s
 NAME=<span class="edit">"phone"</span>
 LABEL=<span class="edit">"My Phone"</span>
 </code></pre></div><p><code>NAME</code> becomes the file name, here <span class="nb"><code>phone.p12</code>.</span><br/>
-<code>LABEL</code> is what you see when a browser asks which certificate to use.</p></div><div class="sub"><p>Make the certificate (in the same Terminal window):</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl ecparam -name prime256v1 -genkey -noout -out "$NAME.key"
+<code>LABEL</code> is what you see when a browser asks which certificate to use.</p></div><div class="sub"><p>Make the certificate in the same Terminal window (it uses <code>NAME</code> and <code>LABEL</code> from above):</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl ecparam -name prime256v1 -genkey -noout -out "$NAME.key"
 
 openssl req -new -key "$NAME.key" -subj "/CN=$LABEL" -out "$NAME.csr"
 
-openssl x509 -req -in "$NAME.csr" -CA ca.crt -CAkey ca.key -CAcreateserial \
-  -days 730 -sha256 \
+openssl x509 -req -in "$NAME.csr" -CA ca.crt -CAkey ca.key -days 730 \
   -extfile &lt;(printf "basicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=clientAuth") \
   -out "$NAME.crt"
 
 openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
-  -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 \
   -out "$NAME.p12"
 </code></pre></div><p>The last command asks for that password twice. Each time, paste it from your password manager and press Enter. The password stays invisible while you paste, which is normal.</p><p>What this did:</p><ul>
 <li><p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><rect class="paper" height="22.8" rx="4" width="33.6" x="3.1999999999999993" y="8.6"></rect><path class="paper-flap" d="M4.199999999999999,9.6 L20,21.8 L35.8,9.6"></path><circle cx="20" cy="22.4" fill="#ef6c00" r="5.3999999999999995" stroke="#a84300" stroke-width="1.2"></circle><circle cx="20" cy="22.4" fill="none" r="3.0" stroke="#ffcc80" stroke-width="1"></circle></svg><span>A sealed letter: <span class="nb"><code>phone.p12</code>,</span> this device's certificate and key in one password-protected file, valid for 2 years. It's the only file the device needs.</span></p></li>
@@ -489,10 +488,16 @@ openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
 
 
 
-<aside class="callout">
-<p><strong>Why these odd options?</strong><br/>
-<code>-certpbe … -macalg sha1</code> make the .p12 in a format iPhones and Macs accept. Without them, iOS refuses the file with a password error even when the password is right.</p>
-</aside>
+<details>
+<summary>What the options mean</summary>
+<ul>
+<li><code>-days 730</code>: valid for 2 years.</li>
+<li><code>CA:FALSE</code>: this certificate can't sign other certificates.</li>
+<li><code>digitalSignature</code>, <code>clientAuth</code>: it can only be used to log in, not as a website's certificate.</li>
+<li><code>-name "$LABEL"</code>: the name shown in Keychain and in certificate pickers.</li>
+<li>The .p12 uses OpenSSL 3's standard encryption (AES-256). <strong>iPhone or iPad on iOS 17 or older, or a Mac on macOS 14 or older?</strong> Add <code>-certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1</code> to the last command. Those versions only read that older format and otherwise report a wrong password even when it's right.</li>
+</ul>
+</details>
 
 </section><section class="card" id="3-copy-ca-crt-to-home-assistant-the-reference-seal"><h2><span class="hn">3</span>Copy ca.crt to Home Assistant (the reference seal)</h2>
 <p>You do this in the browser, in Home Assistant itself.</p>
@@ -552,7 +557,7 @@ Turn on <strong>Require client certificates for remote access</strong> and click
 <div class="subs"><div class="sub"><p><strong>Home Assistant app on iPhone or iPad:</strong></p><div class="side"><ul>
 <li data-os-only="macOS"><strong class="oslabel">macOS:</strong> Right-click <code>phone.p12</code> → <strong>Compress</strong>, then AirDrop the zip to the phone.</li>
 <li data-os-only="Linux"><strong class="oslabel">Linux:</strong> Run <code>cd ~/ha-certs &amp;&amp; zip phone.zip phone.p12</code> (no zip? <code>sudo apt install zip</code>), then e-mail the zip to yourself or put it in a cloud drive.</li>
-<li>On the phone, save the zip in <strong>Files</strong> and tap it to unzip.</li>
+<li>On the phone, save the zip in <strong>Files</strong> and tap it to unzip. (The zip only makes sure the file lands in Files; a bare .p12 opens as a profile instead.)</li>
 <li>In the app: <strong>Settings → Companion app → your server → Client Certificate → Import</strong>.</li>
 <li>Pick <code>phone.p12</code> and paste its password.</li>
 </ul><figure class="mock-wrap"><div class="phones">
@@ -675,8 +680,8 @@ Turn on <strong>Require client certificates for remote access</strong> and click
 </section><section class="card" id="clean-up"><h2>Clean up</h2>
 <p>Once all your devices work:</p>
 <ul>
-<li><strong>Keep safe:</strong> <code>ca.key</code> (with a copy somewhere safe), <span class="nb"><code>ca.crt</code>,</span> and <span class="nb"><code>ca.srl</code>.</span> You need them for new devices and renewals.</li>
-<li><strong>Device files:</strong> delete <span class="nb"><code>phone.key</code>,</span> <span class="nb"><code>phone.csr</code>,</span> and <code>phone.crt</code> (and the same for your other devices). Either delete <code>phone.p12</code> too, or attach it to its password entry in your password manager.</li>
+<li><strong>Keep safe:</strong> <code>ca.key</code> (with a copy somewhere safe) and <code>ca.crt</code>. You need them for new devices and renewals.</li>
+<li><strong>Device files:</strong> delete <span class="nb"><code>phone.key</code>,</span> <span class="nb"><code>phone.csr</code>,</span> and <code>phone.crt</code> (and the same for your other devices). Either delete <code>phone.p12</code> too, or attach it to its password entry in your password manager. Also delete the copies you sent: the zip and the .p12 in Files on the phone, and any e-mail to yourself.</li>
 </ul>
 
 </section><section class="card" id="good-to-know"><h2>Good to know</h2>

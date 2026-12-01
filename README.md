@@ -11,6 +11,7 @@ From Home Assistant 2026.12, you can require a certificate for remote access thr
 - Built into Home Assistant: no VPN, Tailscale, Cloudflare Tunnel, or reverse proxy needed.
 - You make the certificates on a Mac or Linux computer, then install them on your iPhone, iPad, Mac, or Linux computer.
 - About 30 minutes, step by step.
+- Don't need remote access, or happy with a VPN instead? Then you don't need this.
 
 > Tested with Home Assistant 2026.12 (beta), the Home Assistant app on iPhone and Mac, Safari, Chrome, and Firefox. Android and Windows aren't covered here.
 
@@ -97,7 +98,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 </details>
 
-Install a current OpenSSL:
+Install a current OpenSSL. macOS comes with LibreSSL, a different and older toolkit, and the commands in this guide were written and tested for OpenSSL 3:
 
 ```bash
 brew install openssl
@@ -151,7 +152,7 @@ cd ~ && mkdir -p ha-certs && cd ha-certs
 
 openssl ecparam -name prime256v1 -genkey -noout -out ca.key
 
-openssl req -x509 -new -key ca.key -sha256 -days 3650 \
+openssl req -x509 -new -key ca.key -days 3650 \
   -subj "/CN=My Home Assistant CA" \
   -addext "basicConstraints=critical,CA:TRUE" \
   -addext "keyUsage=critical,keyCertSign,cRLSign" \
@@ -211,20 +212,18 @@ LABEL="My Phone"
 `NAME` becomes the file name, here `phone.p12`.  
 `LABEL` is what you see when a browser asks which certificate to use.
 
-Make the certificate (in the same Terminal window):
+Make the certificate in the same Terminal window (it uses `NAME` and `LABEL` from above):
 
 ```bash
 openssl ecparam -name prime256v1 -genkey -noout -out "$NAME.key"
 
 openssl req -new -key "$NAME.key" -subj "/CN=$LABEL" -out "$NAME.csr"
 
-openssl x509 -req -in "$NAME.csr" -CA ca.crt -CAkey ca.key -CAcreateserial \
-  -days 730 -sha256 \
+openssl x509 -req -in "$NAME.csr" -CA ca.crt -CAkey ca.key -days 730 \
   -extfile <(printf "basicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=clientAuth") \
   -out "$NAME.crt"
 
 openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
-  -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 \
   -out "$NAME.p12"
 ```
 
@@ -236,8 +235,16 @@ What this did:
 
 For the next device, change `NAME` and `LABEL` (for example `"laptop"` and `"My Laptop"`) and run both blocks again.
 
-> **Why these odd options?**  
-> `-certpbe … -macalg sha1` make the .p12 in a format iPhones and Macs accept. Without them, iOS refuses the file with a password error even when the password is right.
+<details>
+<summary>What the options mean</summary>
+
+- `-days 730`: valid for 2 years.
+- `CA:FALSE`: this certificate can't sign other certificates.
+- `digitalSignature`, `clientAuth`: it can only be used to log in, not as a website's certificate.
+- `-name "$LABEL"`: the name shown in Keychain and in certificate pickers.
+- The .p12 uses OpenSSL 3's standard encryption (AES-256). **iPhone or iPad on iOS 17 or older, or a Mac on macOS 14 or older?** Add `-certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1` to the last command. Those versions only read that older format and otherwise report a wrong password even when it's right.
+
+</details>
 
 ---
 
@@ -299,7 +306,7 @@ Each device gets its own .p12 from step 2. The Home Assistant app and the browse
 
 - **macOS:** Right-click `phone.p12` → **Compress**, then AirDrop the zip to the phone.
 - **Linux:** Run `cd ~/ha-certs && zip phone.zip phone.p12` (no zip? `sudo apt install zip`), then e-mail the zip to yourself or put it in a cloud drive.
-- On the phone, save the zip in **Files** and tap it to unzip.
+- On the phone, save the zip in **Files** and tap it to unzip. (The zip only makes sure the file lands in Files; a bare .p12 opens as a profile instead.)
 - In the app: **Settings → Companion app → your server → Client Certificate → Import**.
 - Pick `phone.p12` and paste its password.
 
@@ -362,8 +369,8 @@ If you see the login page without a certificate, the setting is not active. Chec
 
 Once all your devices work:
 
-- **Keep safe:** `ca.key` (with a copy somewhere safe), `ca.crt`, and `ca.srl`. You need them for new devices and renewals.
-- **Device files:** delete `phone.key`, `phone.csr`, and `phone.crt` (and the same for your other devices). Either delete `phone.p12` too, or attach it to its password entry in your password manager.
+- **Keep safe:** `ca.key` (with a copy somewhere safe) and `ca.crt`. You need them for new devices and renewals.
+- **Device files:** delete `phone.key`, `phone.csr`, and `phone.crt` (and the same for your other devices). Either delete `phone.p12` too, or attach it to its password entry in your password manager. Also delete the copies you sent: the zip and the .p12 in Files on the phone, and any e-mail to yourself.
 
 ---
 
