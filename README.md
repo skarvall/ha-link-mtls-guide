@@ -16,8 +16,8 @@ From Home Assistant 2026.12, you can require a certificate for remote access thr
 
 <!-- -->
 
-> **Made with AI.**  
-> I set this up myself first, step by step, on my own Home Assistant. Along the way I found a bug in the app, reported it, and it got fixed. Then I wrote this guide with AI (Claude) assistance. Spotted a mistake? Return the favor and [open an issue](https://github.com/skarvall/ha-link-mtls-guide/issues).
+> **Notice on AI assistance**  
+> I set this up myself first, step by step, on my own Home Assistant. Along the way I found a bug in the app, reported it, and it got fixed. Then I wrote this guide with help from AI (Claude). Spotted a mistake? Return the favor and [open an issue](https://github.com/skarvall/ha-link-mtls-guide/issues).
 
 ---
 
