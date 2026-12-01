@@ -674,7 +674,8 @@ document.querySelectorAll("pre > code:not(.language-mermaid)").forEach(c => {
   const nav = document.querySelector("nav.toc");
   let last = null;
   const spy = () => {
-    const y = nav.getBoundingClientRect().bottom + 24;
+    const nr = nav.getBoundingClientRect();
+    const y = (nr.height < 120 ? nr.bottom : 0) + 80;
     let cur = null;
     secs.forEach(s => { if (s.getBoundingClientRect().top <= y) cur = s; });
     if (cur === last) return; last = cur;
