@@ -1,5 +1,9 @@
 # Only your own devices get in: client certificates (mTLS) for Home Assistant Link
 
+<!-- readme-only -->
+**Easier to read on the website: [skarvall.github.io/ha-link-mtls-guide](https://skarvall.github.io/ha-link-mtls-guide/)** (with a macOS/Linux switch and copy buttons).
+<!-- /readme-only -->
+
 From Home Assistant 2026.12, you can require a certificate for remote access through Home Assistant Link (Nabu Casa).
 
 - Only devices with a unique certificate get to see the login page.
@@ -22,17 +26,9 @@ With client certificates (mTLS), only devices you've installed one of your uniqu
 
 You don't need any external service for this, no Cloudflare and no reverse proxy. You make the certificates yourself, and your own Home Assistant checks them. Home Assistant Link only passes the connection through:
 
-```mermaid
-flowchart LR
-    bot["Bot or any device<br/>no certificate"] --> door{"Home Assistant:<br/>valid certificate?"}
-    phone["Your device<br/>with certificate"] --> door
-    door -- "No" --> closed["Blocked<br/>no login page"]
-    door -- "Yes" --> login["Home Assistant<br/>login page"]
-    classDef bad fill:#fdecea,stroke:#c62828,color:#7f1d1d
-    classDef good fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
-    class closed bad
-    class login good
-```
+<!-- diagram:why -->
+<p align="center"><img src="diagrams/why.svg" alt="How the certificate check works: devices without a certificate are blocked, your device gets the login page, and the local address works as before" width="760"></p>
+<!-- /diagram -->
 
 > **At home:** `http://homeassistant.local` (your local address) works as before. No certificate is checked there, so even a device without one can always get in, given the correct login credentials.
 
@@ -50,15 +46,13 @@ You'll be your own CA (certificate authority): the one who signs certificates. T
 
 Think of a king's signet ring. Only the king has the ring (`ca.key`). Every letter he seals (each device's `.p12`) carries his wax seal, and nobody can forge it without the ring. The guard at the gate doesn't need the ring, only a reference of the seal (`ca.crt`) to check each letter's wax seal against. Home Assistant is the guard with the reference seal.
 
-```mermaid
-flowchart TB
-    ca["Signet ring<br/>ca.key"]
-    ca -- "seals" --> c1["Sealed letter<br/>phone.p12"]
-    ca -- "seals" --> c2["Sealed letter<br/>laptop.p12"]
-    ca -- "reference seal" --> ha["Guard: Home Assistant<br/>ca.crt"]
-```
+<!-- diagram:ca-tree -->
+<p align="center"><img src="diagrams/ca-tree.svg" alt="The signet ring ca.key seals each device's .p12; the reference seal ca.crt goes to Home Assistant" width="760"></p>
+<!-- /diagram -->
 
-<!-- mock:story -->
+<!-- diagram:story -->
+<p align="center"><img src="diagrams/story.svg" alt="Home Assistant, the guard, lets in only a letter with the right seal; a wrong seal or no seal is blocked" width="760"></p>
+<!-- /diagram -->
 
 > **Remember**
 >
@@ -284,17 +278,9 @@ Turn on **Require client certificates for remote access** and click **Save**. Ag
 
 After saving, Home Assistant asks you to confirm the new setting within 5 minutes. This is a safety net:
 
-```mermaid
-flowchart TD
-    save["You save the setting"] --> restart["Home Assistant restarts<br/>(about 1 minute)"]
-    restart --> ask{"Confirm the new<br/>setting?"}
-    ask -- "you confirm within 5 min" --> keep["New setting stays"]
-    ask -- "no confirmation" --> back["Old setting comes back by itself"]
-    classDef good fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
-    classDef neutral fill:#fff8e1,stroke:#f9a825,color:#5d4037
-    class keep good
-    class back neutral
-```
+<!-- diagram:safety -->
+<p align="center"><img src="diagrams/safety.svg" alt="After saving, Home Assistant restarts and asks you to confirm within 5 minutes, otherwise the old setting comes back" width="760"></p>
+<!-- /diagram -->
 
 ---
 
