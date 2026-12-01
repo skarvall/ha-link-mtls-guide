@@ -239,6 +239,7 @@ figure.mock-wrap figcaption { text-align:center; color:var(--muted); font-size:1
 
 .hero .lead aside.callout.ai { background:var(--callout); border-left:4px solid var(--accent); color:var(--text); padding:10px 14px; margin-top:12px; }
 main li + li { margin-top:6px; }
+main p, main li, main summary, main td, main th, main figcaption, .hero h1, main h2 { text-wrap:pretty; }
 .nb { white-space:nowrap; } .nb > code { margin-right:0; }
 h2 .hn { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:30px; height:30px; border-radius:50%; border:2px solid #03a9f4; color:#4fc3f7; font-size:15px; line-height:1; font-variant-numeric:tabular-nums; margin-right:12px; vertical-align:middle; position:relative; top:-2px; }
 @media (prefers-color-scheme: light) { h2 .hn { color:#0288d1; } }
@@ -359,7 +360,7 @@ I set this up myself first, step by step, on my own Home Assistant and devices. 
 <td>Home Assistant</td>
 </tr>
 <tr>
-<td><span class="nb"><code>phone.p12</code>,</span> <span class="nb"><code>laptop.p12</code>,</span> …</td>
+<td><span class="nb"><code>phone.p12</code>,</span> <span class="nb"><code>laptop.p12</code>, …</span></td>
 <td>One per device: its certificate and key, protected with a strong password</td>
 <td>On device. Keep its password somewhere safe.</td>
 </tr>
@@ -506,8 +507,8 @@ openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
 Settings → Apps → <strong>Install app</strong> (bottom right) → search for "File editor" → <strong>Install</strong>. Then click <strong>Start</strong> and turn on <strong>Show in sidebar</strong>.</p></div><div class="sub"><p><strong>Create a folder:</strong><br/>
 Open File editor in the sidebar and click the folder icon (top left). In the panel that opens, click <strong>New Folder</strong> (the folder with a plus) and name it <span class="nb"><code>mtls</code>.</span></p></div><div class="sub"><p><strong>Upload ca.crt:</strong><br/>
 Click the <code>mtls</code> folder to open it. Then click <strong>Upload File</strong> (the arrow pointing up), go to the <code>ha-certs</code> folder in your home folder and select <span class="nb"><code>ca.crt</code>.</span></p><p>What this did:</p><ul>
-<li><p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><circle cx="20" cy="20" fill="none" r="15" stroke="#ef6c00" stroke-dasharray="4 3" stroke-width="2.4"></circle><circle cx="20" cy="20" fill="none" r="8" stroke="#ef6c00" stroke-width="1.4"></circle></svg><span>The reference seal is now with the guard, at <span class="nb"><code>/config/mtls/ca.crt</code>.</span> You'll need that path in step 4.</span></p></li>
-</ul></div></div>
+<li><p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><circle cx="20" cy="20" fill="none" r="15" stroke="#ef6c00" stroke-dasharray="4 3" stroke-width="2.4"></circle><circle cx="20" cy="20" fill="none" r="8" stroke="#ef6c00" stroke-width="1.4"></circle></svg><span>The reference seal is now with the guard, at <span class="nb"><code>/config/mtls/ca.crt</code>.</span></span></p></li>
+</ul><p>You'll need that path in step 4.</p></div></div>
 
 
 

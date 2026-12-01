@@ -264,7 +264,9 @@ Click the `mtls` folder to open it. Then click **Upload File** (the arrow pointi
 
 What this did:
 
-- The reference seal is now with the guard, at `/config/mtls/ca.crt`. You'll need that path in step 4.
+- The reference seal is now with the guard, at `/config/mtls/ca.crt`.
+
+You'll need that path in step 4.
 
 > The File editor shows `/config` as `/homeassistant`. It's the same folder. If you use the Samba app instead, the folder is called `config`.
 
