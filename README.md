@@ -75,8 +75,8 @@ Install and check OpenSSL:
 
 **macOS**
 
-> **Install Homebrew before you start.**  
-> Get it from [brew.sh](https://brew.sh). It's a one-command install in Terminal. At the end, run the commands listed under **"Next steps"**.
+> **First, install Homebrew.**  
+> Get it from [brew.sh](https://brew.sh) (one command in Terminal), then run the commands it shows under **"Next steps"**.
 
 Check that Homebrew works:
 
@@ -98,7 +98,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 </details>
 
-Install a current OpenSSL. macOS comes with LibreSSL, a different and older toolkit, and the commands in this guide were written and tested for OpenSSL 3:
+Install OpenSSL 3:
 
 ```bash
 brew install openssl
@@ -115,7 +115,7 @@ It should say **OpenSSL 3** or newer.
 <details markdown="1">
 <summary>It says "LibreSSL"</summary>
 
-That's the older one built into macOS. Run this in the same window, then check again. It only lasts for that window, so run it again if you open a new one:
+That's an older toolkit built into macOS, and this guide needs OpenSSL 3. Run this in the same window, then check again. It only lasts for that window, so run it again if you open a new one:
 
 ```bash
 export PATH="$(brew --prefix openssl)/bin:$PATH"
