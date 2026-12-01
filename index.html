@@ -19,7 +19,7 @@
 html { scroll-behavior:smooth; }
 body { margin:0; font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
         background:var(--bg); color:var(--text); }
-.hero { padding:8px 0 18px; }
+.hero { padding:8px 0 18px; scroll-margin-top:120px; }
 .hero .inner { max-width:none; }
 .hero .tag { display:inline-block; color:var(--accent); border:1px solid currentColor; padding:3px 11px; border-radius:999px; font-size:13px; font-weight:600; margin-bottom:14px; }
 .hero h1 { font-size:clamp(26px,3.4vw,36px); line-height:1.2; margin:0 0 14px; letter-spacing:-.01em; }
@@ -276,9 +276,9 @@ span.t-key, span.t-crt, span.t-p12 { font-weight:600; padding:0 4px; border-radi
 </head>
 <body>
 <div class="layout">
-<nav class="toc"><div class="inner"><div class="toc-title">On this page</div><a href="#why-do-this"><span class="n dot"></span>Why do this?</a><a href="#what-you-ll-make"><span class="n dot"></span>What you&#x27;ll make</a><a href="#1-make-your-ca-the-signet-ring"><span class="n">1</span>Make your CA</a><a href="#2-make-a-certificate-for-each-device-the-sealed-letters"><span class="n">2</span>Make device certificates</a><a href="#3-copy-ca-crt-to-home-assistant-the-reference-seal"><span class="n">3</span>Copy ca.crt</a><a href="#4-switch-it-on"><span class="n">4</span>Switch it on</a><a href="#5-install-the-certificate-on-your-devices"><span class="n">5</span>Install on devices</a><a href="#6-test-it"><span class="n">6</span>Test it</a><a href="#clean-up"><span class="n dot"></span>Clean up</a><a href="#good-to-know"><span class="n dot"></span>Good to know</a><a href="#license"><span class="n dot"></span>License</a></div></nav>
+<nav class="toc"><div class="inner"><div class="toc-title">On this page</div><a href="#overview"><span class="n dot"></span>Overview</a><a href="#why-do-this"><span class="n dot"></span>Why do this?</a><a href="#what-you-ll-make"><span class="n dot"></span>What you&#x27;ll make</a><a href="#1-make-your-ca-the-signet-ring"><span class="n">1</span>Make your CA</a><a href="#2-make-a-certificate-for-each-device-the-sealed-letters"><span class="n">2</span>Make device certificates</a><a href="#3-copy-ca-crt-to-home-assistant-the-reference-seal"><span class="n">3</span>Copy ca.crt</a><a href="#4-switch-it-on"><span class="n">4</span>Switch it on</a><a href="#5-install-the-certificate-on-your-devices"><span class="n">5</span>Install on devices</a><a href="#6-test-it"><span class="n">6</span>Test it</a><a href="#clean-up"><span class="n dot"></span>Clean up</a><a href="#good-to-know"><span class="n dot"></span>Good to know</a><a href="#license"><span class="n dot"></span>License</a></div></nav>
 <main>
-<header class="hero"><div class="inner">
+<header class="hero" id="overview"><div class="inner">
 <span class="tag">Home Assistant 2026.12 · Home Assistant Link</span>
 <h1>Only your own devices get in: client certificates (mTLS) for Home Assistant Link</h1>
 <div class="lead"><p>From Home Assistant 2026.12, you can require a certificate for remote access through Home Assistant Link (Nabu Casa).</p>
@@ -670,7 +670,7 @@ document.querySelectorAll("pre > code:not(.language-mermaid)").forEach(c => {
 });
 {
   const links = [...document.querySelectorAll("nav.toc a")];
-  const secs = [...document.querySelectorAll("main section.card")];
+  const secs = [...document.querySelectorAll("main header.hero, main section.card")];
   const nav = document.querySelector("nav.toc");
   let last = null;
   const spy = () => {
