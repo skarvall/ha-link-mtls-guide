@@ -11,6 +11,7 @@ From Home Assistant 2026.12, you can require a certificate for remote access thr
 - Built into Home Assistant: no VPN, Tailscale, Cloudflare Tunnel, or reverse proxy needed.
 - You make the certificates on a Mac or Linux computer, then install them on your iPhone, iPad, Mac, or Linux computer.
 - About 30 minutes, step by step.
+- Don't need remote access, or happy with a VPN instead? Then you don't need this.
 
 > Tested with Home Assistant 2026.12 (beta), the Home Assistant app on iPhone and Mac, Safari, Chrome, and Firefox. Android and Windows aren't covered here.
 
@@ -97,7 +98,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 </details>
 
-Install a current OpenSSL:
+Install a current OpenSSL. macOS comes with LibreSSL, a different and older toolkit, and the commands in this guide were written and tested for OpenSSL 3:
 
 ```bash
 brew install openssl
