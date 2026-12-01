@@ -228,7 +228,7 @@ openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
   -out "$NAME.p12"
 ```
 
-The last command asks for that password twice: paste it from your password manager. No text appears when you paste your password; that's normal. Then press Enter after each paste.
+The last command asks for that password twice. Paste it from your password manager and press Enter after each paste. No text appears when you paste. That's normal.
 
 What this did:
 
@@ -281,7 +281,7 @@ In **SSL peer certificate path**, enter `/config/mtls/ca.crt` and click **Save**
 **Turn on the check:**  
 Turn on **Require client certificates for remote access** and click **Save**. Again, wait for the restart and confirm.
 
-After saving, Home Assistant asks you to confirm the new setting within 5 minutes. This is a safety net:
+After each save, Home Assistant asks you to confirm the new setting within 5 minutes. It's a safety net in case something goes wrong.
 
 <!-- diagram:safety -->
 <p align="center"><img src="diagrams/safety.svg" alt="After saving, Home Assistant restarts and asks you to confirm within 5 minutes, otherwise the old setting comes back" width="760"></p>
