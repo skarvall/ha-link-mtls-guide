@@ -467,7 +467,7 @@ Each device's certificate file is protected with a unique password. Generate a s
 NAME=<span class="edit">"phone"</span>
 LABEL=<span class="edit">"My Phone"</span>
 </code></pre></div><p><code>NAME</code> becomes the file name, here <span class="nb"><code>phone.p12</code>.</span><br/>
-<code>LABEL</code> is what you see when a browser asks which certificate to use.</p></div><div class="sub"><p>Make the certificate (in the same Terminal window):</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl ecparam -name prime256v1 -genkey -noout -out "$NAME.key"
+<code>LABEL</code> is what you see when a browser asks which certificate to use.</p></div><div class="sub"><p>Make the certificate in the same Terminal window (it uses <code>NAME</code> and <code>LABEL</code> from above):</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl ecparam -name prime256v1 -genkey -noout -out "$NAME.key"
 
 openssl req -new -key "$NAME.key" -subj "/CN=$LABEL" -out "$NAME.csr"
 

@@ -212,7 +212,7 @@ LABEL="My Phone"
 `NAME` becomes the file name, here `phone.p12`.  
 `LABEL` is what you see when a browser asks which certificate to use.
 
-Make the certificate (in the same Terminal window):
+Make the certificate in the same Terminal window (it uses `NAME` and `LABEL` from above):
 
 ```bash
 openssl ecparam -name prime256v1 -genkey -noout -out "$NAME.key"
