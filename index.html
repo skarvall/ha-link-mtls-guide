@@ -92,6 +92,12 @@ pre code { background:none; padding:0; color:inherit; font-size:14px; white-spac
 pre.mermaid { background:transparent; color:var(--text); text-align:center; padding:8px 0; }
 figure.diagram { margin:18px 0; padding:18px 12px; border:1px solid var(--line); border-radius:12px; }
 table { width:100%; border-collapse:collapse; margin:14px 0; font-size:15.5px; }
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.table-wrap table { margin:14px 0; }
+@media (max-width:700px) { table.compat { font-size:14px; } table.compat th, table.compat td { padding:8px 8px; } table.compat th { font-size:12px; } }
+table.compat td.ok { background:rgba(46,125,50,.16); }
+table.compat td.no { background:rgba(198,40,40,.16); }
+table.compat td.nt, table.compat td.na { color:var(--muted); background:rgba(128,128,128,.12); }
 th,td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
 th { color:var(--muted); font-weight:600; font-size:14px; text-transform:uppercase; letter-spacing:.4px; }
 aside.callout { background:var(--callout); border-left:4px solid var(--accent); padding:12px 16px; border-radius:8px; margin:16px 0; font-size:16px; line-height:1.55; }
@@ -303,7 +309,7 @@ span.t-key, span.t-crt, span.t-p12 { font-weight:600; padding:0 4px; border-radi
 </head>
 <body>
 <div class="layout">
-<nav class="toc" aria-label="On this page"><button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list"><span class="toc-cur">Overview</span><span class="toc-more">Contents<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="toc-progress" aria-hidden="true"><span></span></div><div class="inner" id="toc-list"><div class="toc-title">On this page</div><a href="#overview"><span class="n dot"></span>Overview</a><a href="#why-do-this"><span class="n dot"></span>Why do this?</a><a href="#what-you-ll-make"><span class="n dot"></span>What you&#x27;ll make</a><a href="#1-make-your-ca-the-signet-ring"><span class="n">1</span>Make your CA</a><a href="#2-make-a-certificate-for-each-device-the-sealed-letters"><span class="n">2</span>Make device certificates</a><a href="#3-copy-ca-crt-to-home-assistant-the-reference-seal"><span class="n">3</span>Copy ca.crt</a><a href="#4-switch-it-on"><span class="n">4</span>Switch it on</a><a href="#5-install-the-certificate-on-your-devices"><span class="n">5</span>Install on devices</a><a href="#6-test-it"><span class="n">6</span>Test it</a><a href="#clean-up"><span class="n dot"></span>Clean up</a><a href="#good-to-know"><span class="n dot"></span>Good to know</a><a href="#license"><span class="n dot"></span>License</a></div></nav>
+<nav class="toc" aria-label="On this page"><button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list"><span class="toc-cur">Overview</span><span class="toc-more">Contents<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="toc-progress" aria-hidden="true"><span></span></div><div class="inner" id="toc-list"><div class="toc-title">On this page</div><a href="#overview"><span class="n dot"></span>Overview</a><a href="#why-do-this"><span class="n dot"></span>Why do this?</a><a href="#what-you-ll-make"><span class="n dot"></span>What you&#x27;ll make</a><a href="#important-key-type"><span class="n dot"></span>Key type</a><a href="#1-make-your-ca-the-signet-ring"><span class="n">1</span>Make your CA</a><a href="#2-make-a-certificate-for-each-device-the-sealed-letters"><span class="n">2</span>Make device certificates</a><a href="#3-copy-ca-crt-to-home-assistant-the-reference-seal"><span class="n">3</span>Copy ca.crt</a><a href="#4-switch-it-on"><span class="n">4</span>Switch it on</a><a href="#5-install-the-certificate-on-your-devices"><span class="n">5</span>Install on devices</a><a href="#6-test-it"><span class="n">6</span>Test it</a><a href="#clean-up"><span class="n dot"></span>Clean up</a><a href="#good-to-know"><span class="n dot"></span>Good to know</a><a href="#license"><span class="n dot"></span>License</a></div></nav>
 <main>
 <header class="hero" id="overview"><div class="inner">
 <span class="tag">Home Assistant 2026.12 · Home Assistant Link</span>
@@ -318,7 +324,7 @@ span.t-key, span.t-crt, span.t-p12 { font-weight:600; padding:0 4px; border-radi
 <li><strong>Don't need remote access, don't use Home Assistant Link, or happy with VPN access only? Then you don't need this.</strong></li>
 </ul>
 <aside class="callout">
-<p>Tested with Home Assistant 2026.12 (beta), the Home Assistant app on iPhone and Mac, Safari, Chrome, and Firefox. Android and Windows aren't covered here.</p>
+<p>Tested with Home Assistant 2026.12, the Home Assistant app on iPhone, Mac, and Apple Watch, Safari, Chrome, and Firefox. Windows isn't covered here; Android only from readers' reports (step 5).</p>
 </aside>
 <!-- -->
 <aside class="callout ai">
@@ -352,7 +358,7 @@ I set this up myself first, step by step, on my own Home Assistant and devices. 
 <tr>
 <td><code>ca.key</code></td>
 <td>Your CA's secret key. It signs the device certificates.</td>
-<td>Stays on the computer where you made it. Keep a copy somewhere safe.</td>
+<td>Stays on the computer where you made it, protected with a passphrase. Keep a copy somewhere safe.</td>
 </tr>
 <tr>
 <td><code>ca.crt</code></td>
@@ -366,8 +372,8 @@ I set this up myself first, step by step, on my own Home Assistant and devices. 
 </tr>
 </tbody>
 </table>
-<p>Think of a king's signet ring. Only the king has the ring (<code>ca.key</code>). Every letter he seals (each device's <code>.p12</code>) carries his wax seal, and nobody can forge it without the ring. The guard at the gate doesn't need the ring, only a reference of the seal (<code>ca.crt</code>) to check each letter's wax seal against. Home Assistant is the guard with the reference seal.</p>
-<figure class="diagram"><svg aria-label="The signet ring (ca.key) seals one letter per device (phone.p12, laptop.p12); Home Assistant, the guard, only gets the reference seal (ca.crt)" class="dg story" role="img" viewbox="-6 -6 772 282"><defs><marker id="ah2" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah" d="M0,1 L9,5 L0,9 z"></path></marker><marker id="ah2red" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah red" d="M0,1 L9,5 L0,9 z"></path></marker><marker id="ah2green" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah green" d="M0,1 L9,5 L0,9 z"></path></marker><marker id="ah2blue" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah blue" d="M0,1 L9,5 L0,9 z"></path></marker></defs><g class="b"><rect class="bg" height="270" rx="12" width="210" x="0" y="0"></rect></g><circle cx="105.0" cy="108.1" fill="none" r="12.75" stroke="#d4a017" stroke-width="4.25"></circle><circle cx="105.0" cy="108.1" fill="none" opacity=".8" r="12.75" stroke="#f6d365" stroke-width="1.275"></circle><path d="M97.35,95.35 L105.0,86.0 L112.65,95.35 L105.0,102.15 Z" fill="#4fc3f7" stroke="#0277bd" stroke-width="1.2"></path><text class="t1" x="105.0" y="139.0">Signet ring</text><text class="t2 mono" x="105.0" y="159.0">ca.key</text><text class="t2 loc" x="105.0" y="179.0">stays on your computer</text><path class="a" d="M210,39 H430"></path><path class="a" d="M210,135 H430"></path><path class="a copy" d="M210,231 H430"></path><text class="note middle" x="320.0" y="30">seals</text><text class="note middle" x="320.0" y="126">seals</text><text class="note middle" x="320.0" y="222">copy for the guard</text><g class="b"><rect class="bg" height="78" rx="12" width="330" x="430" y="0"></rect><rect class="paper" height="30.400000000000002" rx="4" width="44.800000000000004" x="449.6" y="21.799999999999997"></rect><path class="paper-flap" d="M450.6,22.799999999999997 L472,39.4 L493.4,22.799999999999997"></path><circle cx="472" cy="40.2" fill="#ef6c00" r="7.2" stroke="#a84300" stroke-width="1.2"></circle><circle cx="472" cy="40.2" fill="none" r="4.0" stroke="#ffcc80" stroke-width="1"></circle><text class="t1 l" x="512" y="27.0">Sealed letter</text><text class="t2 l" x="512" y="51.0"><tspan class="mono">phone.p12</tspan><tspan class="loc"> · goes on the phone</tspan></text></g><g class="b"><rect class="bg" height="78" rx="12" width="330" x="430" y="96"></rect><rect class="paper" height="30.400000000000002" rx="4" width="44.800000000000004" x="449.6" y="117.8"></rect><path class="paper-flap" d="M450.6,118.8 L472,135.4 L493.4,118.8"></path><circle cx="472" cy="136.2" fill="#ef6c00" r="7.2" stroke="#a84300" stroke-width="1.2"></circle><circle cx="472" cy="136.2" fill="none" r="4.0" stroke="#ffcc80" stroke-width="1"></circle><text class="t1 l" x="512" y="123.0">Sealed letter</text><text class="t2 l" x="512" y="147.0"><tspan class="mono">laptop.p12</tspan><tspan class="loc"> · goes on the laptop</tspan></text></g><g class="b"><rect class="bg" height="78" rx="12" width="330" x="430" y="192"></rect><circle cx="472" cy="231.0" fill="none" r="15" stroke="#ef6c00" stroke-dasharray="4 3" stroke-width="2.4"></circle><circle cx="472" cy="231.0" fill="none" r="8" stroke="#ef6c00" stroke-width="1.4"></circle><text class="t1 l" x="512" y="219.0">Reference seal</text><text class="t2 l" x="512" y="243.0"><tspan class="mono">ca.crt</tspan><tspan class="loc"> · goes to Home Assistant</tspan></text></g></svg></figure>
+<p>Think of a king's wax seal stamp. Only the king has the stamp (<code>ca.key</code>). Every letter he stamps with it (each device's <code>.p12</code>) carries his wax seal, and nobody can forge it without the stamp. The guard at the gate doesn't need the stamp, only a reference of the seal (<code>ca.crt</code>) to check each letter's wax seal against. Home Assistant is the guard with the reference seal.</p>
+<figure class="diagram"><svg aria-label="The wax seal stamp (ca.key) stamps one letter per device (phone.p12, laptop.p12); Home Assistant, the guard, only gets the reference seal (ca.crt)" class="dg story" role="img" viewbox="-6 -6 772 282"><defs><marker id="ah2" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah" d="M0,1 L9,5 L0,9 z"></path></marker><marker id="ah2red" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah red" d="M0,1 L9,5 L0,9 z"></path></marker><marker id="ah2green" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah green" d="M0,1 L9,5 L0,9 z"></path></marker><marker id="ah2blue" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah blue" d="M0,1 L9,5 L0,9 z"></path></marker></defs><g class="b"><rect class="bg" height="270" rx="12" width="210" x="0" y="0"></rect></g><ellipse cx="105.0" cy="115.5" rx="16.5" ry="3.5" fill="#ef6c00" stroke="#a84300" stroke-width="1"/><path d="M99.5,77.0 L97.3,96.8 L112.7,96.8 L110.5,77.0 Z" fill="#8d6e63" stroke="#4e342e" stroke-width="1.2" stroke-linejoin="round"/><circle cx="105.0" cy="73.7" r="7.2" fill="#8d6e63" stroke="#4e342e" stroke-width="1.2"/><rect x="95.1" y="96.8" width="19.8" height="4.4" rx="1" fill="#f6d365" stroke="#b28704" stroke-width="1.1"/><rect x="91.8" y="101.2" width="26.4" height="9.9" rx="2.2" fill="#d4a017" stroke="#8a6d00" stroke-width="1.2"/><text class="t1" x="105.0" y="139.0">Wax seal stamp</text><text class="t2 mono" x="105.0" y="159.0">ca.key</text><text class="t2 loc" x="105.0" y="179.0">stays on your computer</text><path class="a" d="M210,39 H430"></path><path class="a" d="M210,135 H430"></path><path class="a copy" d="M210,231 H430"></path><text class="note middle" x="320.0" y="30">stamps</text><text class="note middle" x="320.0" y="126">stamps</text><text class="note middle" x="320.0" y="222">copy for the guard</text><g class="b"><rect class="bg" height="78" rx="12" width="330" x="430" y="0"></rect><rect class="paper" height="30.400000000000002" rx="4" width="44.800000000000004" x="449.6" y="21.799999999999997"></rect><path class="paper-flap" d="M450.6,22.799999999999997 L472,39.4 L493.4,22.799999999999997"></path><circle cx="472" cy="40.2" fill="#ef6c00" r="7.2" stroke="#a84300" stroke-width="1.2"></circle><circle cx="472" cy="40.2" fill="none" r="4.0" stroke="#ffcc80" stroke-width="1"></circle><text class="t1 l" x="512" y="27.0">Wax-stamped letter</text><text class="t2 l" x="512" y="51.0"><tspan class="mono">phone.p12</tspan><tspan class="loc"> · goes on the phone</tspan></text></g><g class="b"><rect class="bg" height="78" rx="12" width="330" x="430" y="96"></rect><rect class="paper" height="30.400000000000002" rx="4" width="44.800000000000004" x="449.6" y="117.8"></rect><path class="paper-flap" d="M450.6,118.8 L472,135.4 L493.4,118.8"></path><circle cx="472" cy="136.2" fill="#ef6c00" r="7.2" stroke="#a84300" stroke-width="1.2"></circle><circle cx="472" cy="136.2" fill="none" r="4.0" stroke="#ffcc80" stroke-width="1"></circle><text class="t1 l" x="512" y="123.0">Wax-stamped letter</text><text class="t2 l" x="512" y="147.0"><tspan class="mono">laptop.p12</tspan><tspan class="loc"> · goes on the laptop</tspan></text></g><g class="b"><rect class="bg" height="78" rx="12" width="330" x="430" y="192"></rect><circle cx="472" cy="231.0" fill="none" r="15" stroke="#ef6c00" stroke-dasharray="4 3" stroke-width="2.4"></circle><circle cx="472" cy="231.0" fill="none" r="8" stroke="#ef6c00" stroke-width="1.4"></circle><text class="t1 l" x="512" y="219.0">Reference seal</text><text class="t2 l" x="512" y="243.0"><tspan class="mono">ca.crt</tspan><tspan class="loc"> · goes to Home Assistant</tspan></text></g></svg></figure>
 <figure class="diagram"><svg aria-label="The guard, Home Assistant, lets in only a letter with the right seal; a wrong seal or no seal is blocked" class="dg story" role="img" viewbox="-6 -6 772 384"><defs><marker id="ah5" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah" d="M0,1 L9,5 L0,9 z"></path></marker><marker id="ah5red" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah red" d="M0,1 L9,5 L0,9 z"></path></marker><marker id="ah5green" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah green" d="M0,1 L9,5 L0,9 z"></path></marker><marker id="ah5blue" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path class="ah blue" d="M0,1 L9,5 L0,9 z"></path></marker></defs><g class="b"><rect class="bg" height="78" rx="12" width="270" x="0" y="0"></rect><rect class="paper" height="30.400000000000002" rx="4" width="44.800000000000004" x="19.599999999999998" y="21.799999999999997"></rect><path class="paper-flap" d="M20.599999999999998,22.799999999999997 L42,39.4 L63.400000000000006,22.799999999999997"></path><circle cx="42" cy="40.2" fill="#ef6c00" r="7.2" stroke="#a84300" stroke-width="1.2"></circle><circle cx="42" cy="40.2" fill="none" r="4.0" stroke="#ffcc80" stroke-width="1"></circle><text class="t1 l" x="82" y="27.0">Right seal</text><text class="t2 l" x="82" y="51.0"><tspan class="mono">phone.p12</tspan><tspan class="loc"> · your device</tspan></text></g><g class="b"><rect class="bg" height="78" rx="12" width="270" x="0" y="96"></rect><rect class="paper" height="30.400000000000002" rx="4" width="44.800000000000004" x="19.599999999999998" y="117.8"></rect><path class="paper-flap" d="M20.599999999999998,118.8 L42,135.4 L63.400000000000006,118.8"></path><circle cx="42" cy="136.2" fill="#78909c" r="7.2" stroke="#455a64" stroke-width="1.2"></circle><circle cx="42" cy="136.2" fill="none" r="4.0" stroke="#ffcc80" stroke-width="1"></circle><text class="t1 l" x="82" y="123.0">Wrong seal</text><text class="t2 l" x="82" y="147.0"><tspan class="mono"></tspan><tspan class="loc">from someone else's CA</tspan></text></g><g class="b"><rect class="bg" height="78" rx="12" width="270" x="0" y="192"></rect><rect class="paper" height="30.400000000000002" rx="4" width="44.800000000000004" x="19.599999999999998" y="213.8"></rect><path class="paper-flap" d="M20.599999999999998,214.8 L42,231.4 L63.400000000000006,214.8"></path><text class="t1 l" x="82" y="219.0">No seal</text><text class="t2 l" x="82" y="243.0"><tspan class="mono"></tspan><tspan class="loc">no certificate, like a bot</tspan></text></g><rect class="wall" height="282" rx="8" width="16" x="412" y="-6"></rect><path class="a green" d="M270,39 H560"></path><g class="badge yes"><circle cx="420" cy="39" r="12"></circle><path d="M415,39.5 L418.5,43 L425.5,35"></path></g><g class="chip"><rect height="78" rx="12" width="200" x="560" y="0"></rect></g><text class="t1" x="660" y="30">Gets in</text><text class="t2" x="660" y="50">login page</text><path class="a red" d="M270,135 H404"></path><g class="badge no"><circle cx="420" cy="135" r="12"></circle><path d="M415.5,130.5 L424.5,139.5 M424.5,130.5 L415.5,139.5"></path></g><text class="t1 l redt" x="446" y="126">Blocked</text><text class="t2 l redt" x="446" y="146">no login page</text><path class="a red" d="M270,231 H404"></path><g class="badge no"><circle cx="420" cy="231" r="12"></circle><path d="M415.5,226.5 L424.5,235.5 M424.5,226.5 L415.5,235.5"></path></g><text class="t1 l redt" x="446" y="222">Blocked</text><text class="t2 l redt" x="446" y="242">no login page</text><circle cx="420" cy="302" fill="none" r="15" stroke="#ef6c00" stroke-dasharray="4 3" stroke-width="2.4"></circle><circle cx="420" cy="302" fill="none" r="8" stroke="#ef6c00" stroke-width="1.4"></circle><text class="note checkt" x="420" y="344">Guard: Home Assistant</text><text class="t2" x="420" y="364">checks each seal against the reference seal <tspan class="mono">ca.crt</tspan></text></svg></figure>
 <aside class="callout">
 <p><strong>Remember</strong></p>
@@ -377,7 +383,86 @@ I set this up myself first, step by step, on my own Home Assistant and devices. 
 </ul>
 </aside>
 
-</section><section class="card" id="1-make-your-ca-the-signet-ring"><h2><span class="hn">1</span>Make your CA (the signet ring)</h2>
+</section><section class="card" id="important-key-type"><h2>Important: key type</h2>
+<aside class="callout warn">
+<p><strong>Use RSA 8192 or P-384.</strong><br/>
+In December 2026 the <a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF">NSA</a> (and <a href="https://words.filippo.io/nsa-advisory/">others</a>, such as <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Google Chrome</a>) advised moving away from smaller elliptic curves, including P-256, which this guide used before. Nothing is confirmed broken.</p>
+<p style="margin-top:.8em">For now, use <strong>RSA 8192</strong> (this guide's default) or <strong>P-384</strong>.</p>
+<p style="margin-top:.8em">Post-quantum certificates (ML-DSA) would be better. Home Assistant already supports them, but iPhone, iPad, and Mac don't yet. This guide will be updated when they do.</p>
+<p style="margin-top:.8em">The connection between each device and Home Assistant over Link is already post-quantum on iOS and macOS 26 or newer.</p>
+</aside>
+<p><strong>What works with what</strong> (tested December 2026: Home Assistant 2026.12, iOS 27.3, macOS 26, watchOS 26):</p>
+<div class="table-wrap"><table class="compat">
+<thead>
+<tr>
+<th>Key type</th>
+<th>iPhone</th>
+<th>Mac</th>
+<th>Apple Watch</th>
+<th>Use it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ML-DSA (post-quantum)</td>
+<td class="no">Not supported</td>
+<td class="no">Not supported</td>
+<td class="no">Not supported</td>
+<td>Not yet</td>
+</tr>
+<tr>
+<td>RSA 10240 or larger</td>
+<td class="no">Won't import</td>
+<td class="nt">–</td>
+<td class="nt">–</td>
+<td>No</td>
+</tr>
+<tr>
+<td>P-521</td>
+<td class="no">Won't connect</td>
+<td class="nt">–</td>
+<td class="nt">–</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>RSA 8192</strong></td>
+<td class="ok">Works</td>
+<td class="ok">Works</td>
+<td class="ok">Works</td>
+<td><strong>Recommended</strong></td>
+</tr>
+<tr>
+<td>P-384</td>
+<td class="ok">Works</td>
+<td class="nt">–</td>
+<td class="nt">–</td>
+<td>Alternative</td>
+</tr>
+<tr>
+<td>P-256</td>
+<td class="ok">Works</td>
+<td class="nt">–</td>
+<td class="nt">–</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>iPhone: Home Assistant app and Safari. Mac: Home Assistant app, Safari, Chrome, and Firefox. Home Assistant itself accepts all of these, including ML-DSA. – means not tested. Linux and Android: not tested with these key types.</em></p>
+<aside class="callout">
+<p><strong>Does RSA 8192 cost battery?</strong><br/>
+Not noticeably. An RSA 8192 signature takes about 35 milliseconds on a Mac, and a device only makes one when it opens a new connection. Over a week, the iPhone's battery screen showed the Home Assistant app at 3–5% a day, with no certificate, with P-256 and with RSA 8192 alike.</p>
+</aside>
+<aside class="callout">
+<p><strong>Set this up before December 2026, with P-256?</strong><br/>
+It still works. To switch: make a new CA (step 1) and new certificates (step 2), replace <code>ca.crt</code> in Home Assistant (step 3), and import the new certificates (step 5). The old ones stop working as soon as the new <code>ca.crt</code> is in place, so do it at home, where no certificate is needed.</p>
+</aside>
+
+</section><section class="card" id="1-make-your-ca-the-signet-ring"><h2><span class="hn">1</span>Make your CA (the wax seal stamp)</h2>
+<p>This guide uses RSA 8192 (see <a href="#important-key-type">Important: key type</a>).</p>
+<aside class="callout warn">
+<p><strong>Create a passphrase before you start.</strong><br/>
+Your CA's secret key (<code>ca.key</code>) is protected with a passphrase. Generate a strong one in your password manager and save it there right away. Name the entry something like "HA certificate – CA passphrase".</p>
+</aside>
 <div class="subs"><div class="sub"><p>Install and check OpenSSL:</p><div class="tabs"><div class="tabbar"><span class="tablabel">Your system:</span><div class="seg" role="tablist"><button class="tab" data-os="macOS" type="button">macOS</button><button class="tab" data-os="Linux" type="button">Linux</button></div></div><div class="pane" data-os="macOS">
 <aside class="callout warn">
 <p><strong>First, install Homebrew.</strong><br/>
@@ -423,19 +508,20 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 </div></div></div><div class="sub"><p>Make a folder in your home folder and create the CA there:</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">cd ~ &amp;&amp; mkdir -p ha-certs &amp;&amp; cd ha-certs
 
-openssl ecparam -name prime256v1 -genkey -noout -out ca.key
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:8192 \
+  -aes-256-cbc -out ca.key
 
-openssl req -x509 -new -key ca.key -days 3650 \
+openssl req -x509 -new -key ca.key -days 1825 \
   -subj "/CN=My Home Assistant CA" \
   -addext "basicConstraints=critical,CA:TRUE" \
   -addext "keyUsage=critical,keyCertSign,cRLSign" \
   -out ca.crt
-</code></pre></div><p>What this did:</p><ul>
+</code></pre></div><p>Making the key can take up to a minute, and Terminal may show nothing while it works. When asked, paste your CA passphrase: twice for the first command, once for the second.</p><p>What this did:</p><ul>
 <li>
-<p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><circle cx="20" cy="26.8" fill="none" r="12.0" stroke="#d4a017" stroke-width="4.0"></circle><circle cx="20" cy="26.8" fill="none" opacity=".8" r="12.0" stroke="#f6d365" stroke-width="1.2000000000000002"></circle><path d="M12.8,14.8 L20,6.0 L27.2,14.8 L20,21.2 Z" fill="#4fc3f7" stroke="#0277bd" stroke-width="1.2"></path></svg><span>Your signet ring: the first command made the secret key <span class="nb"><code>ca.key</code>.</span></span></p>
+<p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><ellipse cx="20.0" cy="37.9" rx="12.3" ry="2.6" fill="#ef6c00" stroke="#a84300" stroke-width="1"/><path d="M15.9,9.2 L14.3,24.0 L25.7,24.0 L24.1,9.2 Z" fill="#8d6e63" stroke="#4e342e" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20.0" cy="6.7" r="5.3" fill="#8d6e63" stroke="#4e342e" stroke-width="1.2"/><rect x="12.6" y="24.0" width="14.8" height="3.3" rx="1" fill="#f6d365" stroke="#b28704" stroke-width="1.1"/><rect x="10.2" y="27.2" width="19.7" height="7.4" rx="1.6" fill="#d4a017" stroke="#8a6d00" stroke-width="1.2"/></svg><span>Your wax seal stamp: the first command made the secret key <span class="nb"><code>ca.key</code>,</span> locked with your passphrase.</span></p>
 </li>
 <li>
-<p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><circle cx="20" cy="20" fill="none" r="15" stroke="#ef6c00" stroke-dasharray="4 3" stroke-width="2.4"></circle><circle cx="20" cy="20" fill="none" r="8" stroke="#ef6c00" stroke-width="1.4"></circle></svg><span>The reference seal for the guard: the second command made the public certificate <span class="nb"><code>ca.crt</code>,</span> valid for 10 years.</span></p>
+<p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><circle cx="20" cy="20" fill="none" r="15" stroke="#ef6c00" stroke-dasharray="4 3" stroke-width="2.4"></circle><circle cx="20" cy="20" fill="none" r="8" stroke="#ef6c00" stroke-width="1.4"></circle></svg><span>The reference seal for the guard: the second command made the public certificate <span class="nb"><code>ca.crt</code>,</span> valid for 5 years.</span></p>
 </li>
 </ul><p>Both files are now in the <code>ha-certs</code> folder in your home folder.</p></div><div class="sub"><p>To see them:</p><div class="tabs"><div class="tabbar"><span class="tablabel">Your system:</span><div class="seg" role="tablist"><button class="tab" data-os="macOS" type="button">macOS</button><button class="tab" data-os="Linux" type="button">Linux</button></div></div><div class="pane" data-os="macOS">
 <div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">open ~/ha-certs
@@ -454,12 +540,19 @@ openssl req -x509 -new -key ca.key -days 3650 \
 
 
 
-<aside class="callout">
-<p><strong>Why ECDSA?</strong><br/>
-Apple devices are known to be picky with RSA client certificates. That's why we use an ECDSA key (<code>prime256v1</code>) instead of RSA.</p>
-</aside>
+<details>
+<summary>Prefer P-384 instead of RSA 8192?</summary>
+<p>Use the same key type for the CA and all devices. In step 1, make <code>ca.key</code> with:</p>
+<div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 \
+  -aes-256-cbc -out ca.key
+</code></pre></div>
+<p>In step 2, make each device key with:</p>
+<div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out "$NAME.key"
+</code></pre></div>
+<p>Everything else stays the same. Don't use P-521 or RSA larger than 8192: iPhone rejects them.</p>
+</details>
 
-</section><section class="card" id="2-make-a-certificate-for-each-device-the-sealed-letters"><h2><span class="hn">2</span>Make a certificate for each device (the sealed letters)</h2>
+</section><section class="card" id="2-make-a-certificate-for-each-device-the-sealed-letters"><h2><span class="hn">2</span>Make a certificate for each device (the wax-stamped letters)</h2>
 <p>Follow these steps for <strong>each</strong> device: phone, laptop, tablet, etc.</p>
 <aside class="callout warn">
 <p><strong>Create a password before you start.</strong><br/>
@@ -469,7 +562,7 @@ Each device's certificate file is protected with a unique password. Generate a s
 NAME=<span class="edit">"phone"</span>
 LABEL=<span class="edit">"My Phone"</span>
 </code></pre></div><p><code>NAME</code> becomes the file name, here <span class="nb"><code>phone.p12</code>.</span><br/>
-<code>LABEL</code> is what you see when a browser asks which certificate to use.</p></div><div class="sub"><p>Make the certificate in the same Terminal window (it uses <code>NAME</code> and <code>LABEL</code> from above):</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl ecparam -name prime256v1 -genkey -noout -out "$NAME.key"
+<code>LABEL</code> is what you see when a browser asks which certificate to use.</p></div><div class="sub"><p>Make the certificate in the same Terminal window (it uses <code>NAME</code> and <code>LABEL</code> from above):</p><div class="term"><div class="term-bar"><span></span><span></span><span></span><em>Terminal</em></div><pre><code class="language-bash">openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:8192 -out "$NAME.key"
 
 openssl req -new -key "$NAME.key" -subj "/CN=$LABEL" -out "$NAME.csr"
 
@@ -479,8 +572,12 @@ openssl x509 -req -in "$NAME.csr" -CA ca.crt -CAkey ca.key -days 730 \
 
 openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
   -out "$NAME.p12"
-</code></pre></div><p>The last command asks for that password twice. Each time, paste it from your password manager and press Enter. The password stays invisible while you paste, which is normal.</p><p>What this did:</p><ul>
-<li><p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><rect class="paper" height="22.8" rx="4" width="33.6" x="3.1999999999999993" y="8.6"></rect><path class="paper-flap" d="M4.199999999999999,9.6 L20,21.8 L35.8,9.6"></path><circle cx="20" cy="22.4" fill="#ef6c00" r="5.3999999999999995" stroke="#a84300" stroke-width="1.2"></circle><circle cx="20" cy="22.4" fill="none" r="3.0" stroke="#ffcc80" stroke-width="1"></circle></svg><span>A sealed letter: <span class="nb"><code>phone.p12</code>,</span> this device's certificate and key in one password-protected file, valid for 2 years. It's the only file the device needs.</span></p></li>
+</code></pre></div><p>The third command asks for your CA passphrase from step 1. The last command asks for the device's password twice. Each time, paste it from your password manager and press Enter. Passwords stay invisible while you paste, which is normal.</p>
+<aside class="callout warn">
+<p><strong>iPhone or iPad on iOS 17 or older, or a Mac on macOS 14 or older?</strong><br/>
+Add <code>-certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1</code> to the last command. Those versions only read that older format and otherwise report a wrong password even when it's right.</p>
+</aside><p>What this did:</p><ul>
+<li><p class="ili"><svg aria-hidden="true" class="iico story" viewbox="0 0 40 40"><rect class="paper" height="22.8" rx="4" width="33.6" x="3.1999999999999993" y="8.6"></rect><path class="paper-flap" d="M4.199999999999999,9.6 L20,21.8 L35.8,9.6"></path><circle cx="20" cy="22.4" fill="#ef6c00" r="5.3999999999999995" stroke="#a84300" stroke-width="1.2"></circle><circle cx="20" cy="22.4" fill="none" r="3.0" stroke="#ffcc80" stroke-width="1"></circle></svg><span>A wax-stamped letter: <span class="nb"><code>phone.p12</code>,</span> this device's certificate and key in one password-protected file, valid for 2 years. It's the only file the device needs.</span></p></li>
 </ul><p>For the next device, change <code>NAME</code> and <code>LABEL</code> (for example <code class="edit">"laptop"</code> and <code class="edit">"My Laptop"</code>) and run both blocks again.</p></div></div>
 
 
@@ -497,7 +594,9 @@ openssl pkcs12 -export -in "$NAME.crt" -inkey "$NAME.key" -name "$LABEL" \
 <li><code>CA:FALSE</code>: this certificate can't sign other certificates.</li>
 <li><code>digitalSignature</code>, <code>clientAuth</code>: it can only be used to log in, not as a website's certificate.</li>
 <li><code>-name "$LABEL"</code>: the name shown in Keychain and in certificate pickers.</li>
-<li>The .p12 uses OpenSSL 3's standard encryption (AES-256). <strong>iPhone or iPad on iOS 17 or older, or a Mac on macOS 14 or older?</strong> Add <code>-certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1</code> to the last command. Those versions only read that older format and otherwise report a wrong password even when it's right.</li>
+<li><code>rsa_keygen_bits:8192</code>: an RSA key of 8192 bits, the largest iPhone accepts.</li>
+<li>The .p12 uses OpenSSL 3's standard encryption (AES-256). Older Apple systems need the older format (see the box above).</li>
+<li>Importing on a Mac with <code>security import</code> in Terminal can report a wrong password with this format. Double-click the .p12 instead.</li>
 </ul>
 </details>
 
@@ -515,6 +614,10 @@ Click the <code>mtls</code> folder to open it. Then click <strong>Upload File</s
 
 <aside class="callout">
 <p>The File editor shows <code>/config</code> as <span class="nb"><code>/homeassistant</code>.</span> It's the same folder. If you use the Samba app instead, the folder is called <span class="nb"><code>config</code>.</span></p>
+</aside>
+<aside class="callout">
+<p><strong>Home Assistant Container (Docker)?</strong><br/>
+There are no apps, so no File editor. Copy <code>ca.crt</code> into an <code>mtls</code> folder inside the folder you mount as <code>/config</code>, for example with <code>cp</code>. The path in step 4 stays <span class="nb"><code>/config/mtls/ca.crt</code>.</span></p>
 </aside>
 
 </section><section class="card" id="4-switch-it-on"><h2><span class="hn">4</span>Switch it on</h2>
@@ -578,7 +681,8 @@ Turn on <strong>Require client certificates for remote access</strong> and click
 <div class="ph-note">Pick the .p12 from Files and type its password.</div>
 </div>
 </div><figcaption>Home Assistant app illustration.</figcaption></figure></div></div><div class="sub"><p><strong>Apple Watch:</strong></p><ul>
-<li>Nothing to import. The watch app goes through the iPhone app.</li>
+<li>Nothing to import. The watch uses the certificate you imported in the iPhone app.</li>
+<li>It also works on its own: with the iPhone out of range and the watch on another Wi-Fi network, it connects through Home Assistant Link with the certificate. Tested: controlling entities (lights) and location updates from the watch.</li>
 <li>Complications and widgets may stop updating away from home. Apple doesn't allow client certificates in background updates.</li>
 </ul></div><div class="sub"><p><strong>Safari on iPhone or iPad:</strong></p><div class="side"><ul>
 <li data-os-only="macOS"><strong class="oslabel">macOS:</strong> AirDrop <code>phone.p12</code> to the phone (this time not zipped).</li>
@@ -608,6 +712,9 @@ Turn on <strong>Require client certificates for remote access</strong> and click
 <li>macOS then asks for your Mac password. Type it and click <strong>Always Allow</strong> (not <strong>Allow</strong>). It won't ask again for that browser.</li>
 <li><strong>Safari</strong> keeps asking? Open <strong>Keychain Access</strong> → <strong>login</strong> → <strong>My Certificates</strong> → select <strong>My Laptop</strong> → <strong>File → New Identity Preference</strong> → enter your remote address → <strong>Add</strong>.</li>
 <li><strong>Firefox</strong> list empty? <strong>Settings → Privacy &amp; Security → Certificates → View Certificates → Your Certificates → Import</strong>.</li>
+</ul></div><div class="sub"><p><strong>Android (reported by readers, not tested by me):</strong></p><ul>
+<li>Install the .p12 in Android's settings, e.g. <strong>Security and privacy → More security settings → Install from device storage → VPN and app user certificate</strong>. Menu names vary by phone. Chrome then uses it.</li>
+<li>The Home Assistant app only offers the certificate when you add a server. If your server is already in the app, remove it and add it again (one reader had to reinstall the app).</li>
 </ul></div><div class="sub" data-os-only="Linux"><p><strong>Browsers on Linux (Firefox, Chrome):</strong></p><ul>
 <li><strong>Firefox:</strong> <strong>Settings → Privacy &amp; Security → Certificates → View Certificates → Your Certificates → Import</strong>, pick <span class="nb"><code>laptop.p12</code>,</span> paste its password.</li>
 <li><strong>Chrome:</strong> Chrome's certificate screen changes between versions, so use Terminal: <span class="nb"><code>cd ~/ha-certs &amp;&amp; pk12util -d sql:$HOME/.local/share/pki/nssdb -i laptop.p12</code>,</span> paste the password, and restart Chrome. If you have a <code>~/.pki/nssdb</code> folder (older setups), use <code>sql:$HOME/.pki/nssdb</code> instead. No pk12util? <span class="nb"><code>sudo apt install libnss3-tools</code>.</span></li>
@@ -682,7 +789,7 @@ Turn on <strong>Require client certificates for remote access</strong> and click
 </section><section class="card" id="clean-up"><h2>Clean up</h2>
 <p>Once all your devices work:</p>
 <ul>
-<li><strong>Keep safe:</strong> <code>ca.key</code> (with a copy somewhere safe) and <code>ca.crt</code>. You need them for new devices and renewals.</li>
+<li><strong>Keep safe:</strong> <code>ca.key</code> (with a copy somewhere safe), its passphrase (in your password manager), and <code>ca.crt</code>. You need them for new devices and renewals.</li>
 <li><strong>Device files:</strong> delete <span class="nb"><code>phone.key</code>,</span> <span class="nb"><code>phone.csr</code>,</span> and <code>phone.crt</code> (and the same for your other devices). Either delete <code>phone.p12</code> too, or attach it to its password entry in your password manager. Also delete the copies you sent: the zip and the .p12 in Files on the phone, and any e-mail to yourself.</li>
 </ul>
 
@@ -690,7 +797,7 @@ Turn on <strong>Require client certificates for remote access</strong> and click
 <p><strong>Adding a new server in the app while away from home.</strong> Older app versions showed a blank window when only the remote address needed a certificate. A fix has been merged and comes with an upcoming app update. Until then, add the server while you're at home, then import the certificate (yes, I made this mistake).</p>
 <p><strong>Just installed the certificate in Safari and it still fails?</strong> Safari keeps the old connection. Force-quit Safari, then try again.</p>
 <p><strong>Notification images and videos.</strong> Images or camera clips attached to notifications can fail to load with client certificates on iOS. Plain notifications work.</p>
-<p><strong>When certificates expire.</strong> The device certificates above last 2 years, the CA 10 years. Put a reminder in your calendar. To renew, repeat step 2 for each device and import the new .p12.</p>
+<p><strong>When certificates expire.</strong> The device certificates above last 2 years, the CA 5 years. When a certificate runs out, that device is locked out remotely with no clear error, so set a reminder now: in your calendar, or in Home Assistant with a Date helper holding the expiry date and an automation that notifies you 60 and 14 days before. To renew, repeat step 2 for each device and import the new .p12. When the CA runs out, start again from step 1.</p>
 <p><strong>A lost or stolen device.</strong> You can't block a single certificate. Make a new CA (step 1), new certificates for the devices you still have (step 2), replace <code>ca.crt</code> on Home Assistant (step 3), restart Home Assistant (Settings → System → power icon, top right), and import the new ones. All old certificates stop working at once.</p>
 <p><strong>Turning it off.</strong> Switch off "Require client certificates for remote access" in step 4. Everything works as before. SSL certificate set in Home Assistant itself? Also empty <strong>SSL peer certificate path</strong>.</p>
 
