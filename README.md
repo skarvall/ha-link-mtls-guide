@@ -78,7 +78,7 @@ Think of a king's wax seal stamp. Only the king has the stamp (`ca.key`). Every 
 >
 > The connection between each device and Home Assistant over Link is already post-quantum on iOS and macOS 26 or newer.
 
-**What works with what** (tested December 2026: Home Assistant 2026.12, iOS 27.3, macOS 26, watchOS 26):
+**What works with what** (tested December 2026: Home Assistant 2026.12, iOS 27.3, macOS 27.3 RC, watchOS 27.3 RC):
 
 | Key type | iPhone | Mac | Apple Watch | Use it? |
 | --- | --- | --- | --- | --- |
